@@ -4,6 +4,8 @@ import {
   ArrowCounterClockwiseIcon,
   ArrowLeftIcon,
   CaretDownIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
   CheckIcon,
   DownloadSimpleIcon,
   LockSimpleIcon,
@@ -75,12 +77,39 @@ function save(blob: Blob) {
 
 export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
   const [openId, setOpenId] = useState<number | null>(null);
-  const opened = items.find((item) => item.id === openId && item.result);
+  const back = useRef<HTMLButtonElement>(null);
+  const converted = items.filter((item) => item.result);
+  const index = converted.findIndex((item) => item.id === openId);
+  const opened = converted[index];
 
+  const openViewer = (id: number) => {
+    setOpenId(id);
+    requestAnimationFrame(() => back.current?.focus());
+  };
   const closeViewer = (id: number) => {
     setOpenId(null);
     requestAnimationFrame(() => document.getElementById(thumbId(id))?.focus());
   };
+  const step = (delta: number) => setOpenId(converted[(index + delta + converted.length) % converted.length].id);
+
+  const keys = useRef<(event: KeyboardEvent) => void>(() => {});
+  useEffect(() => {
+    keys.current = (event) => {
+      if (!opened || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (document.querySelector(':popover-open, dialog[open]')) return;
+      if (event.key === 'Escape') closeViewer(opened.id);
+      else if (event.target instanceof HTMLInputElement || converted.length < 2) return;
+      else if (event.key === 'ArrowLeft') step(-1);
+      else if (event.key === 'ArrowRight') step(1);
+      else return;
+      event.preventDefault();
+    };
+  });
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => keys.current(event);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [format, setFormat] = useState<Format>('svg');
   const [zipping, setZipping] = useState(false);
   const [upgrade, setUpgrade] = useState(false);
@@ -94,9 +123,8 @@ export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
   const { pro } = useLicense();
 
   const finished = items.filter((item) => item.status === 'done' || item.status === 'error').length;
-  const converted = items.filter((item) => item.status === 'done').length;
   const running = finished < items.length;
-  const blocked = running || zipping || converted === 0;
+  const blocked = running || zipping || converted.length === 0;
 
   const download = async (chosen: Format) => {
     if (!pro) return setUpgrade(true);
@@ -127,14 +155,27 @@ export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
           vectorUrl={opened.result.svgUrl}
           width={opened.result.width}
           height={opened.result.height}
-          autoFocus
-        />
+        >
+          {converted.length > 1 && (
+            <div role="group" aria-label={opened.file.name} className="image-nav">
+              <button type="button" aria-label="Previous image" aria-keyshortcuts="ArrowLeft" onClick={() => step(-1)}>
+                <CaretLeftIcon size={18} weight="bold" aria-hidden />
+              </button>
+              <span className="font-mono text-sm font-medium tabular-nums">
+                {index + 1}/{converted.length}
+              </span>
+              <button type="button" aria-label="Next image" aria-keyshortcuts="ArrowRight" onClick={() => step(1)}>
+                <CaretRightIcon size={18} weight="bold" aria-hidden />
+              </button>
+            </div>
+          )}
+        </CompareViewer>
       )}
 
       <ul className="bulk-grid" aria-label="Images" hidden={Boolean(opened)}>
         {items.map((item) => (
           <li key={item.id} className="bulk-tile" data-status={item.status}>
-            <Thumb item={item} onOpen={() => setOpenId(item.id)} />
+            <Thumb item={item} onOpen={() => openViewer(item.id)} />
             <p className="truncate text-sm font-medium" title={item.file.name}>
               {item.file.name}
             </p>
@@ -163,7 +204,13 @@ export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
         )}
         <div className="flex items-center justify-between gap-4">
           {opened ? (
-            <button type="button" className="btn btn-ghost" onClick={() => closeViewer(opened.id)}>
+            <button
+              ref={back}
+              type="button"
+              className="btn btn-ghost"
+              aria-keyshortcuts="Escape"
+              onClick={() => closeViewer(opened.id)}
+            >
               <ArrowLeftIcon size={20} weight="bold" aria-hidden />
               <span className="max-sm:sr-only">All images</span>
             </button>
@@ -174,11 +221,13 @@ export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
             </button>
           )}
           <div className="flex items-center gap-4">
-            <p aria-hidden className="font-mono text-sm font-medium text-muted tabular-nums max-sm:hidden">
-              {converted}/{items.length}
-            </p>
+            {!opened && (
+              <p aria-hidden className="font-mono text-sm font-medium text-muted tabular-nums max-sm:hidden">
+                {converted.length}/{items.length}
+              </p>
+            )}
             <p role="status" className="sr-only">
-              {running ? '' : `${converted} of ${items.length} images converted.`}
+              {running ? '' : `${converted.length} of ${items.length} images converted.`}
             </p>
             <div className="split">
               <button

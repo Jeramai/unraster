@@ -2,7 +2,15 @@
 
 import { CornersInIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from '@phosphor-icons/react';
 import Image from 'next/image';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 
 const ZOOMS = [1, 2, 4, 8];
 const ZOOM_KEYS: Record<string, number | null> = { '+': 1, '=': 1, '-': -1, _: -1, '0': null };
@@ -12,10 +20,10 @@ type Props = {
   vectorUrl: string;
   width: number;
   height: number;
-  autoFocus?: boolean;
+  children?: ReactNode;
 };
 
-export function CompareViewer({ originalUrl, vectorUrl, width, height, autoFocus }: Props) {
+export function CompareViewer({ originalUrl, vectorUrl, width, height, children }: Props) {
   const [position, setPosition] = useState(50);
   const [step, setStep] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
@@ -98,7 +106,6 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height, autoFocus
             max={100}
             step={0.5}
             value={position}
-            autoFocus={autoFocus}
             aria-label="Compare original and vector"
             aria-valuetext={`${Math.round(position)}% original`}
             onChange={(event) => setPosition(Number(event.target.value))}
@@ -131,6 +138,7 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height, autoFocus
             <MagnifyingGlassPlusIcon size={18} weight="bold" aria-hidden />
           </button>
         </div>
+        {children}
       </div>
     </div>
   );

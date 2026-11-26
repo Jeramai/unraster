@@ -652,7 +652,7 @@ progress.bar::-moz-progress-bar {
   pointer-events: none;
 }
 
-.zoom-controls {
+:is(.zoom-controls, .image-nav) {
   position: absolute;
   right: 12px;
   bottom: 12px;
@@ -686,6 +686,12 @@ progress.bar::-moz-progress-bar {
       cursor: default;
     }
   }
+}
+
+.image-nav {
+  right: auto;
+  left: 12px;
+  align-items: center;
 }
 
 .vector-layer {
