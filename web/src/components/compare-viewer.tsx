@@ -1,13 +1,11 @@
 'use client';
 
+import { CornersInIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon } from '@phosphor-icons/react';
 import Image from 'next/image';
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 
-const ZOOMS = [
-  { value: 1, label: 'Fit' },
-  { value: 2, label: '2×' },
-  { value: 4, label: '4×' },
-];
+const ZOOMS = [1, 2, 4, 8];
+const ZOOM_KEYS: Record<string, number | null> = { '+': 1, '=': 1, '-': -1, _: -1, '0': null };
 
 type Props = {
   originalUrl: string;
@@ -18,8 +16,46 @@ type Props = {
 
 export function CompareViewer({ originalUrl, vectorUrl, width, height }: Props) {
   const [position, setPosition] = useState(50);
-  const [zoom, setZoom] = useState(1);
+  const [step, setStep] = useState(0);
+  const viewport = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const center = useRef<[number, number] | null>(null);
+
+  useLayoutEffect(() => {
+    const el = viewport.current;
+    if (!el || !center.current) return;
+    const [cx, cy] = center.current;
+    el.scrollLeft = cx * el.scrollWidth - el.clientWidth / 2;
+    el.scrollTop = cy * el.scrollHeight - el.clientHeight / 2;
+    center.current = null;
+  }, [step]);
+
+  const zoomTo = (next: number) => {
+    const el = viewport.current;
+    if (el) {
+      center.current = [
+        (el.scrollLeft + el.clientWidth / 2) / el.scrollWidth,
+        (el.scrollTop + el.clientHeight / 2) / el.scrollHeight,
+      ];
+    }
+    setStep(Math.min(ZOOMS.length - 1, Math.max(0, next)));
+  };
+
+  const zoomBy = useRef<(delta: number | null) => void>(() => {});
+  useEffect(() => {
+    zoomBy.current = (delta) => zoomTo(delta === null ? 0 : step + delta);
+  });
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.defaultPrevented) return;
+      if (!(event.key in ZOOM_KEYS)) return;
+      event.preventDefault();
+      zoomBy.current(ZOOM_KEYS[event.key]);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const moveTo = (event: PointerEvent<HTMLDivElement>) => {
     const rect = stage.current?.getBoundingClientRect();
@@ -30,17 +66,16 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height }: Props) 
   const style = {
     '--pos': `${position}%`,
     '--ratio': width / height,
-    '--zoom': zoom,
-    aspectRatio: `${width} / ${height}`,
+    '--zoom': ZOOMS[step],
   } as CSSProperties;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="viewport checker rounded-2xl">
+    <div className="viewer" style={style}>
+      <div ref={viewport} className="viewport">
         <div
           ref={stage}
-          className="stage"
-          style={style}
+          className="stage checker"
+          style={{ aspectRatio: `${width} / ${height}` }}
           onPointerDown={(event) => {
             if (event.pointerType !== 'mouse' || event.button !== 0) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -68,12 +103,32 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height }: Props) 
           />
         </div>
       </div>
-      <div role="group" aria-label="Zoom" className="segmented self-start">
-        {ZOOMS.map(({ value, label }) => (
-          <button key={value} type="button" aria-pressed={zoom === value} onClick={() => setZoom(value)}>
-            {label}
+      <div className="viewer-frame">
+        <div role="group" aria-label="Zoom" className="zoom-controls">
+          {step > 0 && (
+            <button type="button" aria-label="Fit to screen" aria-keyshortcuts="0" onClick={() => zoomTo(0)}>
+              <CornersInIcon size={18} weight="bold" aria-hidden />
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label="Zoom out"
+            aria-keyshortcuts="-"
+            disabled={step === 0}
+            onClick={() => zoomTo(step - 1)}
+          >
+            <MagnifyingGlassMinusIcon size={18} weight="bold" aria-hidden />
           </button>
-        ))}
+          <button
+            type="button"
+            aria-label="Zoom in"
+            aria-keyshortcuts="+"
+            disabled={step === ZOOMS.length - 1}
+            onClick={() => zoomTo(step + 1)}
+          >
+            <MagnifyingGlassPlusIcon size={18} weight="bold" aria-hidden />
+          </button>
+        </div>
       </div>
     </div>
   );

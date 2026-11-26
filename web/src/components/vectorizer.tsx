@@ -2,6 +2,7 @@
 
 import { CompareViewer } from '@/components/compare-viewer';
 import { DownloadPanel } from '@/components/download-panel';
+import { LoupeHero } from '@/components/loupe-hero';
 import { ProgressCard } from '@/components/progress-card';
 import { SampleRow } from '@/components/sample-row';
 import { UploadCard } from '@/components/upload-card';
@@ -14,20 +15,33 @@ export function Vectorizer() {
   const dragging = useWindowFiles(start, acceptsFiles);
 
   return (
-    <section aria-label="Vectorize an image" className="flex w-full flex-col gap-6">
+    <main id="main" aria-label="Vectorize an image" className="gutter screen">
       {acceptsFiles && (
         <>
-          <UploadCard error={state.status === 'error' ? state.message : null} onFile={start} />
-          <SampleRow onFile={start} />
+          <LoupeHero />
+          <div className="touch-none" />
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h1 className="display-title">
+              Turn any image
+              <br />
+              into a clean vector
+            </h1>
+            <div className="flex items-end gap-4">
+              <SampleRow onFile={start} />
+              <UploadCard error={state.status === 'error' ? state.message : null} onFile={start} />
+            </div>
+          </div>
         </>
       )}
+
+      {!acceptsFiles && <h1 className="sr-only">Turn any image into a clean vector</h1>}
 
       {state.status === 'working' && (
         <ProgressCard previewUrl={state.previewUrl} stage={state.stage} percent={state.percent} onCancel={reset} />
       )}
 
       {state.status === 'done' && (
-        <div className="grid gap-6 rounded-3xl border border-line bg-card p-4 lg:grid-cols-[1fr_16rem]">
+        <>
           <CompareViewer
             originalUrl={state.previewUrl}
             vectorUrl={state.result.urls.svg}
@@ -35,7 +49,7 @@ export function Vectorizer() {
             height={state.result.height}
           />
           <DownloadPanel fileName={state.file.name} result={state.result} onReset={reset} />
-        </div>
+        </>
       )}
 
       <p role="status" className="sr-only">
@@ -47,6 +61,6 @@ export function Vectorizer() {
           <span>Drop to vectorize</span>
         </div>
       )}
-    </section>
+    </main>
   );
 }

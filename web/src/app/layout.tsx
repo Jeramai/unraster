@@ -1,10 +1,21 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist } from 'next/font/google';
+import { Geist, Geist_Mono, Unbounded } from 'next/font/google';
 import { BASE_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN, SITE_TITLE } from '@/lib/site';
 import './globals.css';
 
 const geist = Geist({
   variable: '--font-geist-sans',
+  subsets: ['latin'],
+});
+
+const geistMono = Geist_Mono({
+  variable: '--font-geist-mono',
+  subsets: ['latin'],
+});
+
+const unbounded = Unbounded({
+  variable: '--font-unbounded',
+  weight: ['500', '800'],
   subsets: ['latin'],
 });
 
@@ -27,16 +38,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#fafaf7' },
-    { media: '(prefers-color-scheme: dark)', color: '#131209' },
-  ],
+  themeColor: '#ffffff',
+  colorScheme: 'light',
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="en" className={`${geist.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${unbounded.variable} antialiased`}>
+      <body>
         <a href="#main" className="skip-link">
           Skip to content
         </a>

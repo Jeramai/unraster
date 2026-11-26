@@ -29,10 +29,6 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 - [ ] Resize and fit: output size in px, mm or inch, padding, fit to an artboard.
 - [ ] Copy SVG to the clipboard.
 
-## Design
-
-- [ ] Redesign: light mode only, a more premium look.
-
 ## Speed
 
 - [ ] Faster energy kernel in smoothing, output must stay byte-identical.
@@ -47,7 +43,6 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 
 - [ ] Use-case pages for search traffic: PNG to SVG, JPG to SVG, sketch to vector, logo to vector.
 - [ ] Privacy and terms pages (required before payments).
-- [ ] No-mail DNS records (SPF, DMARC) so nobody can send mail as @unraster.app.
 - [ ] Mobile and accessibility pass on the converter.
 - [ ] Bump the GitHub Actions that still target Node 20 when new majors ship.
 

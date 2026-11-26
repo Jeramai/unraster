@@ -21,16 +21,10 @@ export function SampleRow({ onFile }: Props) {
   };
 
   return (
-    <div className="flex items-center justify-center gap-3">
-      <span className="text-sm text-muted">Try one</span>
+    <div role="group" aria-label="Samples" className="samples">
       {SAMPLES.map(({ file, alt }) => (
-        <button
-          key={file}
-          type="button"
-          onClick={() => pick(file)}
-          className="sample size-12 overflow-hidden rounded-xl border border-line bg-white"
-        >
-          <Image src={`${BASE_PATH}/samples/thumbs/${file}`} alt={alt} width={48} height={48} className="size-full object-cover" />
+        <button key={file} type="button" onClick={() => pick(file)} title={alt}>
+          <Image src={`${BASE_PATH}/samples/thumbs/${file}`} alt={alt} width={44} height={44} className="size-full object-cover" />
         </button>
       ))}
     </div>
