@@ -1,6 +1,8 @@
 # Unraster
 
-Upload a raster image, get SVG, PDF, EPS, DXF and PNG back. Everything runs in the browser: the image never leaves the device.
+Upload a raster image, get SVG, PDF, EPS, DXF and PNG back. Everything runs in the browser: the image never leaves the device. Try it at [unraster.app](https://unraster.app).
+
+![A label converted to a vector, compared with a slider](docs/demo.gif)
 
 - `engine/core` is the vector engine.
 - `engine/wasm` exposes it to JavaScript. `engine/build.sh` compiles both to WebAssembly in Docker and writes the module to `web/src/wasm/`.
