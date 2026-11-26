@@ -1,0 +1,54 @@
+# Unraster
+
+Upload a raster image, get SVG, PDF, EPS, DXF and PNG back. Everything runs in the browser: the image never leaves the device.
+
+- `engine/core` is the vector engine.
+- `engine/wasm` exposes it to JavaScript. `engine/build.sh` compiles both to WebAssembly in Docker and writes the module to `web/src/wasm/`.
+- `web/` is a static Next.js export. `src/workers/vectorize.worker.ts` runs the engine off the main thread. The PNG is drawn from the SVG with a canvas.
+
+## Develop
+
+```sh
+cd web
+bun install
+bun dev
+```
+
+## Build the static site
+
+```sh
+cd web
+bun run build   # writes out/, which any static host can serve
+```
+
+The build hashes the inline scripts into a Content-Security-Policy meta tag (`scripts/csp.mjs`), because static hosts such as GitHub Pages send no custom headers. To serve the site under a sub-path, set the public origin and the path at build time:
+
+```sh
+NEXT_PUBLIC_SITE_ORIGIN=https://example.github.io NEXT_PUBLIC_BASE_PATH=/unraster bun run build
+```
+
+## Rebuild the engine
+
+Needs Docker. The generated files in `web/src/wasm/` are committed, so this is only for engine changes.
+
+```sh
+cd web
+bun run wasm
+```
+
+## Test
+
+```sh
+cd web
+bun run test
+```
+
+The engine unit tests run natively:
+
+```sh
+docker run --rm -v "$PWD/engine":/w -w /w rust:1-bookworm cargo test -p unraster-core
+```
+
+## Licence
+
+MIT. Third-party notices are in `THIRD-PARTY-NOTICES.md`.
