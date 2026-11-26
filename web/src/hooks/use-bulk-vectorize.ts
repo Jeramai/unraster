@@ -8,6 +8,14 @@ import { createWorker, fileProblem, jobErrorCode, runJob, type JobResult } from 
 import { uniqueNames, zip } from '@/lib/zip';
 
 export const MAX_BULK_FILES = 100;
+const MAX_WORKERS = 8;
+
+// Each worker peaks near 200 MB of engine memory, so allow about one per GB; one core stays free for the page.
+function poolSize(jobs: number) {
+  const cores = navigator.hardwareConcurrency || 2;
+  const gigabytes = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4;
+  return Math.max(1, Math.min(jobs, cores - 1, Math.floor(gigabytes), MAX_WORKERS));
+}
 
 export type BulkItem = {
   id: number;
@@ -31,26 +39,26 @@ export function useBulkVectorize() {
   const [skipped, setSkipped] = useState(0);
   const itemsRef = useRef(items);
   const runRef = useRef<object | null>(null);
-  const workerRef = useRef<Worker | null>(null);
+  const workersRef = useRef(new Set<Worker>());
 
   const patch = useCallback((id: number, change: Partial<BulkItem>) => {
     itemsRef.current = itemsRef.current.map((item) => (item.id === id ? { ...item, ...change } : item));
     setItems(itemsRef.current);
   }, []);
 
-  const endWorker = useCallback(() => {
-    workerRef.current?.terminate();
-    workerRef.current = null;
+  const endWorkers = useCallback(() => {
+    workersRef.current.forEach((worker) => worker.terminate());
+    workersRef.current.clear();
   }, []);
 
   const reset = useCallback(() => {
     runRef.current = null;
-    endWorker();
+    endWorkers();
     revoke(itemsRef.current);
     itemsRef.current = [];
     setItems([]);
     setSkipped(0);
-  }, [endWorker]);
+  }, [endWorkers]);
 
   const start = useCallback(
     async (files: File[]) => {
@@ -73,25 +81,40 @@ export function useBulkVectorize() {
       });
       setItems(itemsRef.current);
 
-      for (const { id, file, status } of itemsRef.current) {
-        if (!current()) return;
-        if (status === 'error') continue;
-        patch(id, { status: 'working' });
-        workerRef.current ??= createWorker();
-        try {
-          const result = await runJob(workerRef.current, file, ({ percent }) => {
-            if (current()) patch(id, { percent });
-          });
-          if (!current()) return;
-          patch(id, { status: 'done', result: { ...result, svgUrl: URL.createObjectURL(result.files.svg) } });
-        } catch (error) {
-          if (!current()) return;
-          endWorker();
-          patch(id, { status: 'error', error: errorMessage(jobErrorCode(error)) });
+      const queue = itemsRef.current.filter((item) => item.status === 'queued');
+      let next = 0;
+      const runner = async () => {
+        let worker: Worker | null = null;
+        const drop = () => {
+          if (!worker) return;
+          worker.terminate();
+          workersRef.current.delete(worker);
+          worker = null;
+        };
+        while (current() && next < queue.length) {
+          const { id, file } = queue[next++];
+          patch(id, { status: 'working' });
+          if (!worker) {
+            worker = createWorker();
+            workersRef.current.add(worker);
+          }
+          try {
+            const result = await runJob(worker, file, ({ percent }) => {
+              if (current()) patch(id, { percent });
+            });
+            if (!current()) return;
+            patch(id, { status: 'done', result: { ...result, svgUrl: URL.createObjectURL(result.files.svg) } });
+          } catch (error) {
+            if (!current()) return;
+            drop();
+            patch(id, { status: 'error', error: errorMessage(jobErrorCode(error)) });
+          }
         }
-      }
+        drop();
+      };
+      await Promise.all(Array.from({ length: poolSize(queue.length) }, runner));
     },
-    [endWorker, patch, reset],
+    [patch, reset],
   );
 
   const archive = useCallback(async (format: Format) => {
@@ -106,14 +129,14 @@ export function useBulkVectorize() {
     return zip(entries);
   }, []);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const workers = workersRef.current;
+    return () => {
       runRef.current = null;
-      workerRef.current?.terminate();
+      workers.forEach((worker) => worker.terminate());
       revoke(itemsRef.current);
-    },
-    [],
-  );
+    };
+  }, []);
 
   return { items, skipped, start, reset, archive };
 }

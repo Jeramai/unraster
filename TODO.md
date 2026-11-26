@@ -10,7 +10,7 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 - [x] Pro lock: EPS, DXF and images above 1.5 MP convert for everyone; the download opens the upgrade dialog. Keys are checked in the browser against Polar and rechecked once a day.
 - [x] Pro entry point in the header: plans with prices, enter or remove a license key, and auto-unlock after checkout through the Polar customer session token.
 - [x] Bulk upload and convert: drop, paste or pick many images or a folder (up to 100), convert them in a queue, download one zip (Pro).
-- [ ] Parallel bulk: one worker per CPU core.
+- [x] Parallel bulk: a worker pool sized by CPU cores and device memory, up to 8 workers.
 - [ ] Background removal: drop the paper color and export with a transparent background.
 - [ ] Installable PWA that works offline.
 - [ ] Centerline tracing for line art: single strokes instead of filled outlines, for plotters, laser and Cricut.
