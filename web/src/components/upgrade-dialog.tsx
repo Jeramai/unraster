@@ -1,10 +1,10 @@
 'use client';
 
-import { WarningCircleIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowUpRightIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { saveLicense } from '@/hooks/use-license';
-import { validateLicense, type LicenseError } from '@/lib/license';
-import { CHECKOUT_DAY_URL, CHECKOUT_PRO_URL, type LockReason } from '@/lib/pro';
+import { saveLicense, useLicense } from '@/hooks/use-license';
+import { validateLicense, type License, type LicenseError } from '@/lib/license';
+import { PLANS, PORTAL_URL, type LockReason } from '@/lib/pro';
 
 const REASONS: Record<LockReason, string> = {
   format: 'EPS and DXF are Pro formats.',
@@ -18,14 +18,17 @@ const ERRORS: Record<LicenseError, string> = {
 };
 
 type Props = {
-  reason: LockReason | null;
+  open: boolean;
+  reason?: LockReason | null;
   onClose: () => void;
-  onActivated: () => void;
+  onActivated?: () => void;
+  onCheckout?: () => void;
 };
 
-export function UpgradeDialog({ reason, onClose, onActivated }: Props) {
+export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
+  const { license, pro } = useLicense();
   const [error, setError] = useState<LicenseError | null>(null);
   const [checking, setChecking] = useState(false);
   const titleId = useId();
@@ -34,9 +37,9 @@ export function UpgradeDialog({ reason, onClose, onActivated }: Props) {
   useEffect(() => {
     const el = dialog.current;
     if (!el) return;
-    if (reason && !el.open) el.showModal();
-    if (!reason && el.open) el.close();
-  }, [reason]);
+    if (open && !el.open) el.showModal();
+    if (!open && el.open) el.close();
+  }, [open]);
 
   const activate = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,7 +52,7 @@ export function UpgradeDialog({ reason, onClose, onActivated }: Props) {
     if (result.ok) saveLicense(result.license);
     if (!dialog.current?.open) return;
     if (!result.ok) return setError(result.error);
-    onActivated();
+    onActivated?.();
   };
 
   const isOutside = (event: { clientX: number; clientY: number }) => {
@@ -83,41 +86,73 @@ export function UpgradeDialog({ reason, onClose, onActivated }: Props) {
       <h2 id={titleId} className="upgrade-title">
         Unraster Pro
       </h2>
-      {reason && <p className="text-muted">{REASONS[reason]}</p>}
-      <div className="grid gap-2 sm:grid-cols-2">
-        <a className="btn btn-primary" href={CHECKOUT_PRO_URL} target="_blank" rel="noopener">
-          Get Pro
-        </a>
-        <a className="btn btn-outline" href={CHECKOUT_DAY_URL} target="_blank" rel="noopener">
-          Day pass
-        </a>
-      </div>
-      <form className="flex flex-col gap-2" onSubmit={activate}>
-        <label htmlFor={keyId} className="text-sm font-medium">
-          License key
-        </label>
-        <div className="flex gap-2">
-          <input
-            id={keyId}
-            name="key"
-            className="field"
-            autoComplete="off"
-            spellCheck={false}
-            required
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${keyId}-error` : undefined}
-          />
-          <button type="submit" className="btn btn-outline" disabled={checking}>
-            {checking ? 'Checking' : 'Activate'}
-          </button>
-        </div>
-        {error && (
-          <p id={`${keyId}-error`} role="alert" className="flex items-center gap-2 text-sm font-medium text-danger">
-            <WarningCircleIcon size={16} weight="bold" aria-hidden />
-            {ERRORS[error]}
-          </p>
-        )}
-      </form>
+      {pro && license ? (
+        <ActivePro license={license} />
+      ) : (
+        <>
+          {reason && <p className="text-muted">{REASONS[reason]}</p>}
+          <ul className="plans">
+            {PLANS.map((plan) => (
+              <li key={plan.name}>
+                <a className="plan" href={plan.url} target="_blank" rel="noopener" onClick={onCheckout}>
+                  <span className="flex items-center gap-2">
+                    {plan.name}
+                    {plan.deal && <span className="pro-tag">{plan.deal}</span>}
+                  </span>
+                  <span className="font-mono">{plan.price}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <form className="flex flex-col gap-2" onSubmit={activate}>
+            <label htmlFor={keyId} className="text-sm font-medium">
+              License key
+            </label>
+            <div className="flex gap-2">
+              <input
+                id={keyId}
+                name="key"
+                className="field"
+                autoComplete="off"
+                spellCheck={false}
+                required
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${keyId}-error` : undefined}
+              />
+              <button type="submit" className="btn btn-outline" disabled={checking}>
+                {checking ? 'Checking' : 'Activate'}
+              </button>
+            </div>
+            {error && (
+              <p id={`${keyId}-error`} role="alert" className="flex items-center gap-2 text-sm font-medium text-danger">
+                <WarningCircleIcon size={16} weight="bold" aria-hidden />
+                {ERRORS[error]}
+              </p>
+            )}
+          </form>
+        </>
+      )}
     </dialog>
+  );
+}
+
+const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+
+function ActivePro({ license }: { license: License }) {
+  return (
+    <>
+      <p className="text-muted">
+        {license.expiresAt ? `Active until ${DATE.format(new Date(license.expiresAt))}.` : 'Active.'}
+      </p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <a className="btn btn-outline" href={PORTAL_URL} target="_blank" rel="noopener">
+          Manage
+          <ArrowUpRightIcon size={16} weight="bold" aria-hidden />
+        </a>
+        <button type="button" className="btn btn-outline" onClick={() => saveLicense(null)}>
+          Remove key
+        </button>
+      </div>
+    </>
   );
 }

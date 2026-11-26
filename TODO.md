@@ -8,7 +8,7 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 - [x] Polar products and checkout links: Pro monthly $7, Pro yearly $59, day pass $3 (key expires after 1 day). IDs live in `web/src/lib/pro.ts`.
 - [x] Polar account: identity, payouts, support@unraster.app and domain verified; approved 2026-11-26.
 - [x] Pro lock: EPS, DXF and images above 1.5 MP convert for everyone; the download opens the upgrade dialog. Keys are checked in the browser against Polar and rechecked once a day.
-- [ ] Pro entry point outside the lock: enter or remove a license key from the header.
+- [x] Pro entry point in the header: plans with prices, enter or remove a license key, and auto-unlock after checkout through the Polar customer session token.
 - [ ] Bulk upload and convert: drop many images or a folder, convert them in a queue, download one zip.
 - [ ] Parallel bulk: one worker per CPU core.
 - [ ] Background removal: drop the paper color and export with a transparent background.

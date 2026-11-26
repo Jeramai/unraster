@@ -1,8 +1,20 @@
 import type { Format } from '@/lib/formats';
 
 export const POLAR_ORG_ID = '010ffa58-9f73-416a-a209-980316425f78';
-export const CHECKOUT_PRO_URL = 'https://buy.polar.sh/polar_cl_SjefswqSoP52Xi5U2DozYlVR8FBVeMS0OiVPq1qMLOH';
-export const CHECKOUT_DAY_URL = 'https://buy.polar.sh/polar_cl_3PWqyzwaoeMfKBLH4YpPkdTqLTfIsEYcEHSQp00F0am';
+export const PORTAL_URL = 'https://polar.sh/unraster/portal';
+
+export type Plan = { name: string; price: string; deal?: string; url: string };
+
+export const PLANS: readonly Plan[] = [
+  {
+    name: 'Yearly',
+    price: '$59/yr',
+    deal: 'Save 30%',
+    url: 'https://buy.polar.sh/polar_cl_ZvPwweTUIO3kxpf8bqTu3nazbqzvPrAMbxMMu2WFepN',
+  },
+  { name: 'Monthly', price: '$7/mo', url: 'https://buy.polar.sh/polar_cl_SjefswqSoP52Xi5U2DozYlVR8FBVeMS0OiVPq1qMLOH' },
+  { name: 'Day pass', price: '$3', url: 'https://buy.polar.sh/polar_cl_3PWqyzwaoeMfKBLH4YpPkdTqLTfIsEYcEHSQp00F0am' },
+];
 
 export const PRO_FORMATS: readonly Format[] = ['eps', 'dxf'];
 export const FREE_MAX_PIXELS = 1_500_000;

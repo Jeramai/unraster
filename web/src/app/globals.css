@@ -124,7 +124,7 @@ p {
 .coords {
   position: absolute;
   top: 0;
-  right: var(--gutter-end);
+  right: calc(var(--gutter-end) + 104px);
   display: flex;
   align-items: center;
   block-size: 4rem;
@@ -137,8 +137,12 @@ p {
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 
-  @media (max-width: 380px) {
+  @media (max-width: 540px) {
     display: none;
+  }
+
+  :root:has(.pro-button:disabled) & {
+    visibility: hidden;
   }
 }
 
@@ -314,6 +318,42 @@ p {
   font-weight: 600;
 }
 
+.plans {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & li:first-child .plan {
+    border-color: var(--fg);
+  }
+}
+
+.plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    background-color 300ms var(--ease-fluid),
+    border-color 300ms var(--ease-fluid),
+    transform 300ms var(--ease-fluid);
+
+  &:hover {
+    border-color: var(--fg);
+    background: var(--subtle);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
 .upgrade {
   inline-size: min(440px, calc(100% - 32px));
   margin: auto;
@@ -360,6 +400,25 @@ p {
   &:hover {
     background: var(--subtle);
     color: var(--fg);
+  }
+}
+
+.btn-small {
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.pro-button {
+  gap: 6px;
+  padding-inline: 12px 16px;
+
+  & svg {
+    transition: color 300ms var(--ease-fluid);
+  }
+
+  &:is(:hover, :focus-visible, [data-pro]) svg {
+    color: var(--accent);
   }
 }
 

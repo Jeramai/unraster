@@ -38,6 +38,7 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
   useEffect(() => {
     if (!pro || !downloadAfterUnlock.current) return;
     downloadAfterUnlock.current = false;
+    setUpgrade(null);
     primary.current?.click();
   }, [pro]);
 
@@ -129,11 +130,15 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
         </div>
       </div>
       <UpgradeDialog
+        open={upgrade !== null}
         reason={upgrade}
         onClose={() => setUpgrade(null)}
         onActivated={() => {
           downloadAfterUnlock.current = true;
           setUpgrade(null);
+        }}
+        onCheckout={() => {
+          downloadAfterUnlock.current = true;
         }}
       />
     </div>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { isActive, RECHECK_MS, validateLicense, type License } from '@/lib/license';
+import { claimLicense, isActive, RECHECK_MS, validateLicense, type License } from '@/lib/license';
 
 const STORAGE_KEY = 'unraster.license';
 const listeners = new Set<() => void>();
@@ -46,16 +46,46 @@ export function saveLicense(license: License | null) {
   listeners.forEach((listener) => listener());
 }
 
+let claiming = false;
+let rechecking = false;
+
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
+export async function claimCheckout(token: string) {
+  claiming = true;
+  notify();
+  const license = await claimLicense(token);
+  claiming = false;
+  if (license) saveLicense(license);
+  else notify();
+  return license !== null;
+}
+
+export function useClaiming() {
+  return useSyncExternalStore(
+    subscribe,
+    () => claiming,
+    () => false,
+  );
+}
+
 export function useLicense() {
   const raw = useSyncExternalStore(subscribe, read, () => null);
   const license = useMemo(() => parse(raw), [raw]);
 
   useEffect(() => {
-    if (!license || Date.now() - license.checkedAt < RECHECK_MS) return;
-    validateLicense(license.key).then((result) => {
-      if (result.ok) saveLicense(result.license);
-      else if (result.error !== 'network') saveLicense(null);
-    });
+    if (!license || rechecking || Date.now() - license.checkedAt < RECHECK_MS) return;
+    rechecking = true;
+    validateLicense(license.key)
+      .then((result) => {
+        if (result.ok) saveLicense(result.license);
+        else if (result.error !== 'network') saveLicense(null);
+      })
+      .finally(() => {
+        rechecking = false;
+      });
   }, [license]);
 
   return { license, pro: isActive(license) };
