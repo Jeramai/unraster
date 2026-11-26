@@ -12,12 +12,19 @@ const SAMPLES = [
 
 type Props = {
   onFile: (file: File) => void;
+  onError: () => void;
 };
 
-export function SampleRow({ onFile }: Props) {
+export function SampleRow({ onFile, onError }: Props) {
   const pick = async (name: string) => {
-    const blob = await fetch(`${BASE_PATH}/samples/${name}`).then((res) => res.blob());
-    onFile(new File([blob], name, { type: blob.type }));
+    try {
+      const res = await fetch(`${BASE_PATH}/samples/${name}`);
+      if (!res.ok) throw new Error(`Sample request failed: ${res.status}`);
+      const blob = await res.blob();
+      onFile(new File([blob], name, { type: blob.type }));
+    } catch {
+      onError();
+    }
   };
 
   return (

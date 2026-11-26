@@ -15,7 +15,7 @@ import { useWindowFiles } from '@/hooks/use-window-files';
 const HOME_TITLE: [string, string] = ['Turn any image', 'into a clean vector'];
 
 export function Vectorizer({ title = HOME_TITLE }: { title?: [string, string] }) {
-  const { state, start, reset } = useVectorize();
+  const { state, start, reset, fail } = useVectorize();
   const bulk = useBulkVectorize();
   const inBulk = bulk.items.length > 0;
   const acceptsFiles = !inBulk && (state.status === 'idle' || state.status === 'error');
@@ -39,7 +39,7 @@ export function Vectorizer({ title = HOME_TITLE }: { title?: [string, string] })
               {title[1]}
             </h1>
             <div className="flex flex-wrap items-end gap-4">
-              <SampleRow onFile={start} />
+              <SampleRow onFile={start} onError={() => fail('sample')} />
               <UploadCard error={state.status === 'error' ? state.message : null} onFiles={onFiles} />
             </div>
           </div>

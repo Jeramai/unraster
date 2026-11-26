@@ -47,6 +47,14 @@ export function useVectorize() {
     update({ status: 'idle' });
   }, [stop, update]);
 
+  const fail = useCallback(
+    (code: string) => {
+      stop();
+      update({ status: 'error', message: errorMessage(code) });
+    },
+    [stop, update],
+  );
+
   const start = useCallback(
     async (file: File) => {
       stop();
@@ -91,5 +99,5 @@ export function useVectorize() {
     [stop],
   );
 
-  return { state, start, reset };
+  return { state, start, reset, fail };
 }
