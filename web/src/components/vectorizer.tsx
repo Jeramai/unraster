@@ -11,10 +11,13 @@ import { UploadCard } from '@/components/upload-card';
 import { useBulkVectorize } from '@/hooks/use-bulk-vectorize';
 import { useVectorize } from '@/hooks/use-vectorize';
 import { useWindowFiles } from '@/hooks/use-window-files';
+import type { Format } from '@/lib/formats';
 
 const HOME_TITLE: [string, string] = ['Turn any image', 'into a clean vector'];
 
-export function Vectorizer({ title = HOME_TITLE }: { title?: [string, string] }) {
+type Props = { title?: [string, string]; format?: Format };
+
+export function Vectorizer({ title = HOME_TITLE, format }: Props) {
   const { state, start, reset, fail } = useVectorize();
   const bulk = useBulkVectorize();
   const inBulk = bulk.items.length > 0;
@@ -74,7 +77,7 @@ export function Vectorizer({ title = HOME_TITLE }: { title?: [string, string] })
               <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
               <span className="max-sm:sr-only">New image</span>
             </button>
-            <DownloadPanel fileName={state.file.name} result={state.result} />
+            <DownloadPanel fileName={state.file.name} result={state.result} initialFormat={format} />
           </div>
         </>
       )}

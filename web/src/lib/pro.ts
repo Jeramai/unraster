@@ -7,6 +7,8 @@ const DAY_PASS_URL = 'https://buy.polar.sh/polar_cl_3PWqyzwaoeMfKBLH4YpPkdTqLTfI
 
 export type Plan = { name: string; price: string; deal?: string; url: string };
 
+export const DAY_PASS: Plan = { name: 'Day pass', price: '$3', url: DAY_PASS_URL };
+
 export const PLANS: readonly Plan[] = [
   {
     name: 'Yearly',
@@ -15,7 +17,7 @@ export const PLANS: readonly Plan[] = [
     url: 'https://buy.polar.sh/polar_cl_ZvPwweTUIO3kxpf8bqTu3nazbqzvPrAMbxMMu2WFepN',
   },
   { name: 'Monthly', price: '$7/mo', url: 'https://buy.polar.sh/polar_cl_SjefswqSoP52Xi5U2DozYlVR8FBVeMS0OiVPq1qMLOH' },
-  { name: 'Day pass', price: '$3', url: DAY_PASS_URL },
+  DAY_PASS,
 ];
 
 // Polar license keys have four or more dash-separated groups; discount codes do not.

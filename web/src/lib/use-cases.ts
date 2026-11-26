@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import type { Format } from '@/lib/formats';
+import { DAY_PASS } from '@/lib/pro';
 import { BASE_PATH, SITE_NAME, SITE_TITLE } from '@/lib/site';
 
 export type Faq = { question: string; answer: string };
@@ -11,6 +13,7 @@ export type UseCase = {
   howTo: string;
   steps: string[];
   faqs: Faq[];
+  format?: Format;
 };
 
 const FREE_AND_PRO: Faq = {
@@ -29,6 +32,11 @@ const MANY: Faq = {
   answer:
     'Yes. Drop up to 100 images or a folder. Open each result in the viewer and download it. A ZIP of all results needs Pro.',
 };
+
+const proFormat = (name: string): Faq => ({
+  question: `Is the ${name} file free?`,
+  answer: `No. ${name} files need Pro. A day pass costs ${DAY_PASS.price}. Compare the vector with your image before you buy. SVG, PDF and PNG files of images up to 1.5 megapixels are free.`,
+});
 
 export const USE_CASES = {
   'png-to-svg': {
@@ -133,6 +141,61 @@ export const USE_CASES = {
       PRIVATE,
       FREE_AND_PRO,
     ],
+  },
+  'png-to-dxf': {
+    label: 'PNG to DXF',
+    title: 'PNG to DXF converter',
+    description:
+      'Convert PNG and JPG images to DXF files for CAD, laser cutters and CNC machines. Runs in your browser, with no upload.',
+    heading: ['Turn a PNG', 'into a DXF file'],
+    howTo: 'How to convert PNG to DXF',
+    steps: [
+      'Drop a PNG or JPG on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the DXF.',
+    ],
+    faqs: [
+      proFormat('DXF'),
+      {
+        question: 'What does the DXF file contain?',
+        answer:
+          'Closed spline outlines of each shape, in AutoCAD 2000 format. Most CAD, laser and CNC tools open it.',
+      },
+      {
+        question: 'Which images give the best DXF?',
+        answer:
+          'Logos, icons, silhouettes and line art with clear edges. Use the largest and sharpest copy of the image that you have.',
+      },
+      PRIVATE,
+    ],
+    format: 'dxf',
+  },
+  'png-to-eps': {
+    label: 'PNG to EPS',
+    title: 'PNG to EPS converter',
+    description:
+      'Convert PNG and JPG images to EPS vector files for print and design tools. Runs in your browser, with no upload.',
+    heading: ['Turn a PNG', 'into an EPS file'],
+    howTo: 'How to convert PNG to EPS',
+    steps: [
+      'Drop a PNG or JPG on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the EPS.',
+    ],
+    faqs: [
+      proFormat('EPS'),
+      {
+        question: 'Is the EPS a real vector?',
+        answer:
+          'Yes. The EPS contains filled vector shapes, not an embedded bitmap. It scales to any size for print.',
+      },
+      {
+        question: 'Can I edit the EPS?',
+        answer: 'Yes. Open it in Illustrator, Affinity Designer, CorelDRAW or Inkscape, then change the shapes and colors.',
+      },
+      PRIVATE,
+    ],
+    format: 'eps',
   },
 } satisfies Record<string, UseCase>;
 

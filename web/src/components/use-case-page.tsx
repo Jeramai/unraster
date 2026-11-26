@@ -1,10 +1,11 @@
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Vectorizer } from '@/components/vectorizer';
-import { USE_CASES, type UseCaseSlug } from '@/lib/use-cases';
+import { USE_CASES, type UseCase, type UseCaseSlug } from '@/lib/use-cases';
 
 export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
-  const { heading, howTo, steps, faqs } = USE_CASES[slug];
+  const useCase: UseCase = USE_CASES[slug];
+  const { heading, howTo, steps, faqs, format } = useCase;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -18,7 +19,7 @@ export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
     <>
       <div className="app">
         <SiteHeader />
-        <Vectorizer title={heading} />
+        <Vectorizer title={heading} format={format} />
       </div>
       <section className="gutter" aria-labelledby="how-to">
         <div className="copy">

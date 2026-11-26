@@ -19,11 +19,12 @@ const ORDER: Format[] = ['svg', 'pdf', 'eps', 'dxf', 'png'];
 type Props = {
   fileName: string;
   result: VectorResult;
+  initialFormat?: Format;
 };
 
-export function DownloadPanel({ fileName, result }: Props) {
+export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props) {
   const stem = fileName.replace(/\.[^.]+$/, '') || 'image';
-  const [format, setFormat] = useState<Format>('svg');
+  const [format, setFormat] = useState<Format>(initialFormat);
   const primary = useRef<HTMLAnchorElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
