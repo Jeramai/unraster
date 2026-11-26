@@ -1,9 +1,18 @@
 'use client';
 
-import { ArrowCounterClockwiseIcon, CaretDownIcon, CheckIcon, DownloadSimpleIcon } from '@phosphor-icons/react';
-import { useEffect, useId, useRef, useState } from 'react';
-import { FORMATS, type Format } from '@/lib/formats';
+import {
+  ArrowCounterClockwiseIcon,
+  CaretDownIcon,
+  CheckIcon,
+  DownloadSimpleIcon,
+  LockSimpleIcon,
+} from '@phosphor-icons/react';
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
+import { UpgradeDialog } from '@/components/upgrade-dialog';
+import { useLicense } from '@/hooks/use-license';
 import type { VectorResult } from '@/hooks/use-vectorize';
+import { FORMATS, type Format } from '@/lib/formats';
+import { isProFormat, lockReason, type LockReason } from '@/lib/pro';
 
 const ORDER: Format[] = ['svg', 'pdf', 'eps', 'dxf', 'png'];
 
@@ -21,6 +30,23 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const { pro } = useLicense();
+  const [upgrade, setUpgrade] = useState<LockReason | null>(null);
+  const downloadAfterUnlock = useRef(false);
+  const locked = lockReason(format, result.width, result.height, pro);
+
+  useEffect(() => {
+    if (!pro || !downloadAfterUnlock.current) return;
+    downloadAfterUnlock.current = false;
+    primary.current?.click();
+  }, [pro]);
+
+  const guard = (item: Format) => (event: MouseEvent<HTMLAnchorElement>) => {
+    const reason = lockReason(item, result.width, result.height, pro);
+    if (!reason) return;
+    event.preventDefault();
+    setUpgrade(reason);
+  };
 
   useEffect(() => {
     const popover = list.current;
@@ -62,8 +88,13 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
           aria-keyshortcuts="Meta+S Control+S"
           href={result.urls[format]}
           download={`${stem}.${format}`}
+          onClick={guard(format)}
         >
-          <DownloadSimpleIcon size={20} weight="bold" aria-hidden />
+          {locked ? (
+            <LockSimpleIcon size={20} weight="bold" aria-hidden />
+          ) : (
+            <DownloadSimpleIcon size={20} weight="bold" aria-hidden />
+          )}
           Download {FORMATS[format]}
         </a>
         <button
@@ -82,17 +113,29 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
               key={item}
               href={result.urls[item]}
               download={`${stem}.${item}`}
-              onClick={() => {
+              onClick={(event) => {
                 setFormat(item);
                 list.current?.hidePopover();
+                guard(item)(event);
               }}
             >
               {FORMATS[item]}
-              {item === format && <CheckIcon size={16} weight="bold" aria-label="Selected" />}
+              <span className="flex items-center gap-2">
+                {isProFormat(item) && !pro && <span className="pro-tag">Pro</span>}
+                {item === format && <CheckIcon size={16} weight="bold" aria-label="Selected" />}
+              </span>
             </a>
           ))}
         </div>
       </div>
+      <UpgradeDialog
+        reason={upgrade}
+        onClose={() => setUpgrade(null)}
+        onActivated={() => {
+          downloadAfterUnlock.current = true;
+          setUpgrade(null);
+        }}
+      />
     </div>
   );
 }

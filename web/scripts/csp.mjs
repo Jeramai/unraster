@@ -9,7 +9,7 @@ const DIRECTIVES = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  "connect-src 'self'",
+  "connect-src 'self' https://api.polar.sh",
   "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",

@@ -5,12 +5,12 @@
 Pricing: Free, Pro (monthly or yearly) and a 24-hour day pass. Free is one image at a time up to 1.5 MP, full quality, SVG, PNG and PDF. EPS and DXF are Pro.
 Everyone can try every Pro feature; only the download of a Pro result needs Pro. The lock is client-side on purpose.
 
-- [ ] Payments: Pro subscription and day pass. Pick a provider (Lemon Squeezy, Paddle or Stripe); validate license keys in a Cloudflare Worker.
-- [ ] Pro preview: Pro features run for everyone, the download buttons on a Pro result show the upgrade.
-- [ ] Pro formats: EPS and DXF buttons stay visible and show the upgrade for free users.
+- [x] Polar products and checkout links: Pro monthly $7, Pro yearly $59, day pass $3 (key expires after 1 day). IDs live in `web/src/lib/pro.ts`.
+- [x] Polar account: identity, payouts, support@unraster.app and domain verified; approved 2026-11-26.
+- [x] Pro lock: EPS, DXF and images above 1.5 MP convert for everyone; the download opens the upgrade dialog. Keys are checked in the browser against Polar and rechecked once a day.
+- [ ] Pro entry point outside the lock: enter or remove a license key from the header.
 - [ ] Bulk upload and convert: drop many images or a folder, convert them in a queue, download one zip.
 - [ ] Parallel bulk: one worker per CPU core.
-- [ ] Large images (above about 1.5 MP).
 - [ ] Background removal: drop the paper color and export with a transparent background.
 - [ ] Installable PWA that works offline.
 - [ ] Centerline tracing for line art: single strokes instead of filled outlines, for plotters, laser and Cricut.
