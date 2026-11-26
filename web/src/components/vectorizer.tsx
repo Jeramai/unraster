@@ -38,7 +38,7 @@ export function Vectorizer({ title = HOME_TITLE }: { title?: [string, string] })
               <br />
               {title[1]}
             </h1>
-            <div className="flex items-end gap-4">
+            <div className="flex flex-wrap items-end gap-4">
               <SampleRow onFile={start} />
               <UploadCard error={state.status === 'error' ? state.message : null} onFiles={onFiles} />
             </div>
@@ -69,10 +69,10 @@ export function Vectorizer({ title = HOME_TITLE }: { title?: [string, string] })
             width={state.result.width}
             height={state.result.height}
           />
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <button type="button" className="btn btn-ghost" onClick={reset}>
               <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
-              New image
+              <span className="max-sm:sr-only">New image</span>
             </button>
             <DownloadPanel fileName={state.file.name} result={state.result} />
           </div>

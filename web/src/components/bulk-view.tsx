@@ -223,7 +223,7 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
             Could not make the ZIP. Try again.
           </p>
         )}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           {opened ? (
             <button
               ref={back}
@@ -241,7 +241,7 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
               <span className="max-sm:sr-only">New images</span>
             </button>
           )}
-          <div className="flex items-center gap-4">
+          <div className="ms-auto flex items-center gap-4">
             {!opened && (
               <p aria-hidden className="font-mono text-sm font-medium text-muted tabular-nums max-sm:hidden">
                 {converted.length}/{items.length}

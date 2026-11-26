@@ -68,6 +68,7 @@ p {
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   block-size: 100dvh;
 }
@@ -175,6 +176,7 @@ p {
 
 .screen {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   gap: 16px;
   padding-block-end: max(24px, env(safe-area-inset-bottom, 0px));
@@ -272,6 +274,7 @@ p {
 .split {
   display: flex;
   gap: 2px;
+  margin-inline-start: auto;
 
   & > .btn-primary:first-child {
     border-start-end-radius: 6px;
