@@ -508,6 +508,15 @@ p {
     position: relative;
   }
 
+  &:is(button) {
+    cursor: zoom-in;
+    transition: background-color 300ms var(--ease-fluid);
+
+    &:hover {
+      background: var(--line);
+    }
+  }
+
   [data-status="queued"] > & img {
     opacity: 0.3;
   }

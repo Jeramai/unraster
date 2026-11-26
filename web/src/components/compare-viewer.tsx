@@ -12,9 +12,10 @@ type Props = {
   vectorUrl: string;
   width: number;
   height: number;
+  autoFocus?: boolean;
 };
 
-export function CompareViewer({ originalUrl, vectorUrl, width, height }: Props) {
+export function CompareViewer({ originalUrl, vectorUrl, width, height, autoFocus }: Props) {
   const [position, setPosition] = useState(50);
   const [step, setStep] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
@@ -97,6 +98,7 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height }: Props) 
             max={100}
             step={0.5}
             value={position}
+            autoFocus={autoFocus}
             aria-label="Compare original and vector"
             aria-valuetext={`${Math.round(position)}% original`}
             onChange={(event) => setPosition(Number(event.target.value))}

@@ -2,6 +2,7 @@
 
 import {
   ArrowCounterClockwiseIcon,
+  ArrowLeftIcon,
   CaretDownIcon,
   CheckIcon,
   DownloadSimpleIcon,
@@ -10,6 +11,7 @@ import {
 } from '@phosphor-icons/react';
 import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
+import { CompareViewer } from '@/components/compare-viewer';
 import { UpgradeDialog } from '@/components/upgrade-dialog';
 import { useAnchoredPopover } from '@/hooks/use-anchored-popover';
 import { MAX_BULK_FILES, type BulkItem } from '@/hooks/use-bulk-vectorize';
@@ -23,8 +25,44 @@ type Props = {
   items: BulkItem[];
   skipped: number;
   archive: (format: Format) => Promise<Blob>;
+  onRetry: (id: number) => void;
   onReset: () => void;
 };
+
+const thumbId = (id: number) => `bulk-thumb-${id}`;
+
+function Thumb({ item, onOpen }: { item: BulkItem; onOpen: () => void }) {
+  const image = (
+    <Image
+      src={item.result?.svgUrl ?? item.previewUrl}
+      alt=""
+      fill
+      unoptimized
+      className={item.result ? 'object-contain' : 'tracing object-contain'}
+    />
+  );
+  if (item.result) {
+    return (
+      <button type="button" id={thumbId(item.id)} className="bulk-thumb" aria-label={`Open ${item.file.name}`} onClick={onOpen}>
+        {image}
+      </button>
+    );
+  }
+  return (
+    <div className="bulk-thumb">
+      {image}
+      {item.status === 'working' && (
+        <progress
+          className="bar"
+          aria-label={`Converting ${item.file.name}`}
+          max={100}
+          {...(item.percent === null ? {} : { value: item.percent })}
+        />
+      )}
+      {item.status === 'error' && <WarningCircleIcon size={28} weight="bold" aria-hidden />}
+    </div>
+  );
+}
 
 function save(blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -35,7 +73,14 @@ function save(blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function BulkView({ items, skipped, archive, onReset }: Props) {
+export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
+  const [openId, setOpenId] = useState<number | null>(null);
+  const opened = items.find((item) => item.id === openId && item.result);
+
+  const closeViewer = (id: number) => {
+    setOpenId(null);
+    requestAnimationFrame(() => document.getElementById(thumbId(id))?.focus());
+  };
   const [format, setFormat] = useState<Format>('svg');
   const [zipping, setZipping] = useState(false);
   const [upgrade, setUpgrade] = useState(false);
@@ -75,31 +120,30 @@ export function BulkView({ items, skipped, archive, onReset }: Props) {
 
   return (
     <>
-      <ul className="bulk-grid" aria-label="Images">
+      {opened?.result && (
+        <CompareViewer
+          key={opened.id}
+          originalUrl={opened.previewUrl}
+          vectorUrl={opened.result.svgUrl}
+          width={opened.result.width}
+          height={opened.result.height}
+          autoFocus
+        />
+      )}
+
+      <ul className="bulk-grid" aria-label="Images" hidden={Boolean(opened)}>
         {items.map((item) => (
           <li key={item.id} className="bulk-tile" data-status={item.status}>
-            <div className="bulk-thumb">
-              <Image
-                src={item.result?.svgUrl ?? item.previewUrl}
-                alt=""
-                fill
-                unoptimized
-                className={item.result ? 'object-contain' : 'tracing object-contain'}
-              />
-              {item.status === 'working' && (
-                <progress
-                  className="bar"
-                  aria-label={`Converting ${item.file.name}`}
-                  max={100}
-                  {...(item.percent === null ? {} : { value: item.percent })}
-                />
-              )}
-              {item.status === 'error' && <WarningCircleIcon size={28} weight="bold" aria-hidden />}
-            </div>
+            <Thumb item={item} onOpen={() => setOpenId(item.id)} />
             <p className="truncate text-sm font-medium" title={item.file.name}>
               {item.file.name}
             </p>
             {item.error && <p className="text-sm text-danger">{item.error}</p>}
+            {item.retryable && (
+              <button type="button" className="btn btn-outline btn-small self-start" onClick={() => onRetry(item.id)}>
+                Try again
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -118,10 +162,17 @@ export function BulkView({ items, skipped, archive, onReset }: Props) {
           </p>
         )}
         <div className="flex items-center justify-between gap-4">
-          <button type="button" className="btn btn-ghost" onClick={onReset}>
-            <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
-            <span className="max-sm:sr-only">New images</span>
-          </button>
+          {opened ? (
+            <button type="button" className="btn btn-ghost" onClick={() => closeViewer(opened.id)}>
+              <ArrowLeftIcon size={20} weight="bold" aria-hidden />
+              <span className="max-sm:sr-only">All images</span>
+            </button>
+          ) : (
+            <button type="button" className="btn btn-ghost" onClick={onReset}>
+              <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
+              <span className="max-sm:sr-only">New images</span>
+            </button>
+          )}
           <div className="flex items-center gap-4">
             <p aria-hidden className="font-mono text-sm font-medium text-muted tabular-nums max-sm:hidden">
               {converted}/{items.length}
