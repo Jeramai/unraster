@@ -37,7 +37,7 @@ export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
           ))}
         </div>
       </section>
-      <SiteFooter newTab />
+      <SiteFooter newTab current={slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
     </>
   );

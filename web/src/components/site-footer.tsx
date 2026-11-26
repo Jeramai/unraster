@@ -1,15 +1,33 @@
 import Link from 'next/link';
+import { USE_CASES, type UseCaseSlug } from '@/lib/use-cases';
 
-export function SiteFooter({ newTab = false }: { newTab?: boolean }) {
+type Props = { newTab?: boolean; current?: UseCaseSlug };
+
+export function SiteFooter({ newTab = false, current }: Props) {
   const target = newTab ? { target: '_blank', rel: 'noopener' } : {};
   return (
     <footer className="site-footer gutter">
-      <Link href="/privacy" {...target}>
-        Privacy
-      </Link>
-      <Link href="/terms" {...target}>
-        Terms
-      </Link>
+      <nav aria-label="Converters">
+        {Object.entries(USE_CASES).map(([slug, { label }]) =>
+          slug === current ? (
+            <span key={slug} aria-current="page">
+              {label}
+            </span>
+          ) : (
+            <Link key={slug} href={`/${slug}`} {...target}>
+              {label}
+            </Link>
+          ),
+        )}
+      </nav>
+      <nav aria-label="Legal">
+        <Link href="/privacy" {...target}>
+          Privacy
+        </Link>
+        <Link href="/terms" {...target}>
+          Terms
+        </Link>
+      </nav>
     </footer>
   );
 }

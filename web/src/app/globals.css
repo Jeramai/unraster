@@ -74,13 +74,26 @@ p {
 
 .site-footer {
   display: flex;
-  justify-content: flex-end;
-  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
   padding-block: 16px max(16px, env(safe-area-inset-bottom, 0px));
   font-size: 0.75rem;
   line-height: 1rem;
   font-weight: 500;
   color: var(--muted);
+
+  & nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    & > * + *::before {
+      content: "·" / "";
+      margin-inline-end: 8px;
+      color: var(--muted);
+    }
+  }
 
   & a {
     border-radius: 4px;
@@ -89,6 +102,10 @@ p {
     &:hover {
       color: var(--fg);
     }
+  }
+
+  & [aria-current="page"] {
+    color: var(--fg);
   }
 }
 

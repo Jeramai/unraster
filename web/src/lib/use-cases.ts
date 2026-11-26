@@ -4,6 +4,7 @@ import { BASE_PATH, SITE_NAME, SITE_TITLE } from '@/lib/site';
 export type Faq = { question: string; answer: string };
 
 export type UseCase = {
+  label: string;
   title: string;
   description: string;
   heading: [string, string];
@@ -31,6 +32,7 @@ const MANY: Faq = {
 
 export const USE_CASES = {
   'png-to-svg': {
+    label: 'PNG to SVG',
     title: 'PNG to SVG converter',
     description:
       'Convert PNG images to clean SVG vectors in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
@@ -53,6 +55,7 @@ export const USE_CASES = {
     ],
   },
   'jpg-to-svg': {
+    label: 'JPG to SVG',
     title: 'JPG to SVG converter',
     description:
       'Convert JPG and JPEG images to clean SVG vectors in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
@@ -78,6 +81,7 @@ export const USE_CASES = {
     ],
   },
   'sketch-to-vector': {
+    label: 'Sketch to vector',
     title: 'Sketch to vector converter',
     description:
       'Turn a scanned or photographed sketch into a vector file in your browser. Download SVG, PDF, EPS or DXF. No upload and no account.',
@@ -104,6 +108,7 @@ export const USE_CASES = {
     ],
   },
   'logo-to-vector': {
+    label: 'Logo to vector',
     title: 'Logo to vector converter',
     description:
       'Turn a logo image into a scalable vector in your browser. Download SVG, PDF, EPS or DXF for web, print and cutting. No upload and no account.',
