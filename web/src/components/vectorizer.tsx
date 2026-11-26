@@ -12,7 +12,9 @@ import { useBulkVectorize } from '@/hooks/use-bulk-vectorize';
 import { useVectorize } from '@/hooks/use-vectorize';
 import { useWindowFiles } from '@/hooks/use-window-files';
 
-export function Vectorizer() {
+const HOME_TITLE: [string, string] = ['Turn any image', 'into a clean vector'];
+
+export function Vectorizer({ title = HOME_TITLE }: { title?: [string, string] }) {
   const { state, start, reset } = useVectorize();
   const bulk = useBulkVectorize();
   const inBulk = bulk.items.length > 0;
@@ -32,9 +34,9 @@ export function Vectorizer() {
           <div className="touch-none" />
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h1 className="display-title">
-              Turn any image
+              {title[0]}
               <br />
-              into a clean vector
+              {title[1]}
             </h1>
             <div className="flex items-end gap-4">
               <SampleRow onFile={start} />
@@ -44,7 +46,7 @@ export function Vectorizer() {
         </>
       )}
 
-      {!acceptsFiles && <h1 className="sr-only">Turn any image into a clean vector</h1>}
+      {!acceptsFiles && <h1 className="sr-only">{title.join(' ')}</h1>}
 
       {state.status === 'working' && (
         <ProgressCard previewUrl={state.previewUrl} stage={state.stage} percent={state.percent} onCancel={reset} />

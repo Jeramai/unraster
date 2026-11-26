@@ -8,7 +8,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
     <div className="legal-page">
       <SiteHeader />
       <main id="main" className="gutter">
-        <article className="legal">
+        <article className="copy">
           <h1 className="display-title">{title}</h1>
           <p className="text-muted">Last updated {LEGAL_UPDATED}</p>
           {children}
