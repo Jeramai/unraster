@@ -87,13 +87,7 @@ p {
   & nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-
-    & > * + *::before {
-      content: "·" / "";
-      margin-inline-end: 8px;
-      color: var(--muted);
-    }
+    gap: 8px 16px;
   }
 
   & a {

@@ -22,7 +22,7 @@ export const MIME_TYPES: Record<Format, string> = {
 
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/gif', 'image/bmp', 'image/tiff'];
+export const ACCEPTED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp', 'image/tiff'];
 
 export type WorkerRequest = { bytes: ArrayBuffer; name: string };
 

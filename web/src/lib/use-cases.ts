@@ -33,6 +33,11 @@ const MANY: Faq = {
     'Yes. Drop up to 100 images or a folder. Open each result in the viewer and download it. A ZIP of all results needs Pro.',
 };
 
+const FILES: Faq = {
+  question: 'Which files can I convert?',
+  answer: 'PNG, JPEG, WebP, GIF, BMP and TIFF images, up to 10 MB each.',
+};
+
 const proFormat = (name: string): Faq => ({
   question: `Is the ${name} file free?`,
   answer: `No. ${name} files need Pro. A day pass costs ${DAY_PASS.price}. Compare the vector with your image before you buy. SVG, PDF and PNG files of images up to 1.5 megapixels are free.`,
@@ -82,10 +87,70 @@ export const USE_CASES = {
         answer:
           'JPG compression adds noise around edges. Use the largest and sharpest copy of the image that you have.',
       },
+      FILES,
+    ],
+  },
+  'webp-to-svg': {
+    label: 'WebP to SVG',
+    title: 'WebP to SVG converter',
+    description:
+      'Convert WebP images to clean SVG vectors in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
+    heading: ['Turn a WebP', 'into a clean SVG'],
+    howTo: 'How to convert WebP to SVG',
+    steps: [
+      'Drop a WebP on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the SVG.',
+    ],
+    faqs: [
+      FREE_AND_PRO,
+      PRIVATE,
       {
-        question: 'Which files can I convert?',
-        answer: 'PNG, JPEG, GIF, BMP and TIFF images, up to 10 MB each.',
+        question: 'Can I convert an animated WebP?',
+        answer: 'Yes. Unraster converts the first frame of the animation.',
       },
+      MANY,
+    ],
+  },
+  'image-to-svg': {
+    label: 'Image to SVG',
+    title: 'Image to SVG converter',
+    description:
+      'Convert PNG, JPEG, WebP and other images to clean SVG vectors in your browser. Free, with no upload and no account.',
+    heading: ['Turn an image', 'into a clean SVG'],
+    howTo: 'How to convert an image to SVG',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the SVG.',
+    ],
+    faqs: [FILES, FREE_AND_PRO, PRIVATE, MANY],
+  },
+  'photo-to-vector': {
+    label: 'Photo to vector',
+    title: 'Photo to vector converter',
+    description:
+      'Turn a photo into a vector illustration in your browser. Download SVG, PDF, EPS or DXF. No upload and no account.',
+    heading: ['Turn a photo', 'into a vector'],
+    howTo: 'How to turn a photo into a vector',
+    steps: [
+      'Drop a photo on this page, paste it, or select Upload image.',
+      'Unraster traces the photo in your browser. Your file stays on your device.',
+      'Compare the photo and the vector, then download the format that you need.',
+    ],
+    faqs: [
+      {
+        question: 'What does a photo look like as a vector?',
+        answer:
+          'Like an illustration with flat colors. Areas of similar color become filled shapes. Soft gradients become steps of color.',
+      },
+      {
+        question: 'How do I get the best result?',
+        answer:
+          'Use a sharp photo with a clear subject and a plain background. Crop the photo to the subject before you convert it.',
+      },
+      PRIVATE,
+      FREE_AND_PRO,
     ],
   },
   'sketch-to-vector': {
@@ -165,6 +230,33 @@ export const USE_CASES = {
         question: 'Which images give the best DXF?',
         answer:
           'Logos, icons, silhouettes and line art with clear edges. Use the largest and sharpest copy of the image that you have.',
+      },
+      PRIVATE,
+    ],
+    format: 'dxf',
+  },
+  'jpg-to-dxf': {
+    label: 'JPG to DXF',
+    title: 'JPG to DXF converter',
+    description:
+      'Convert JPG images to DXF files for CAD, laser cutters and CNC machines. Runs in your browser, with no upload.',
+    heading: ['Turn a JPG', 'into a DXF file'],
+    howTo: 'How to convert JPG to DXF',
+    steps: [
+      'Drop a JPG on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the DXF.',
+    ],
+    faqs: [
+      proFormat('DXF'),
+      {
+        question: 'How do I get clean DXF outlines from a JPG?',
+        answer:
+          'JPG compression adds noise around edges. Use the largest and sharpest copy of the image, with dark shapes on a light background.',
+      },
+      {
+        question: 'Which programs open the DXF?',
+        answer: 'Most CAD, laser and CNC tools. The file contains closed spline outlines in AutoCAD 2000 format.',
       },
       PRIVATE,
     ],

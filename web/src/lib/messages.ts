@@ -1,6 +1,6 @@
 const ERROR_MESSAGES: Record<string, string> = {
   too_large: 'This file is larger than 10 MB.',
-  unsupported_image: 'Use a PNG, JPEG, GIF, BMP or TIFF image.',
+  unsupported_image: 'Use a PNG, JPEG, WebP, GIF, BMP or TIFF image.',
   timeout: 'This image took too long. Try a smaller image.',
   sample: 'Could not load the sample. Try again.',
 };

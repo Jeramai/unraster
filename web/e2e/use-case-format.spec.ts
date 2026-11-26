@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 for (const [path, format] of [
   ['/png-to-dxf/', 'DXF'],
   ['/png-to-eps/', 'EPS'],
+  ['/jpg-to-dxf/', 'DXF'],
   ['/png-to-svg/', 'SVG'],
 ]) {
   test(`${path} offers ${format} first`, async ({ page }) => {
