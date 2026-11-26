@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono, Unbounded } from 'next/font/google';
+import { ServiceWorker } from '@/components/service-worker';
 import { BASE_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN, SITE_TITLE } from '@/lib/site';
 import './globals.css';
 
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           Skip to content
         </a>
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );

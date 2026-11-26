@@ -12,7 +12,7 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 - [x] Bulk upload and convert: drop, paste or pick many images or a folder (up to 100), convert them in a queue, download one zip (Pro).
 - [x] Parallel bulk: a worker pool sized by CPU cores and device memory, up to 8 workers.
 - [ ] Background removal: drop the paper color and export with a transparent background.
-- [ ] Installable PWA that works offline.
+- [x] Installable PWA that works offline.
 - [ ] Centerline tracing for line art: single strokes instead of filled outlines, for plotters, laser and Cricut.
 - [ ] Palette control: set the color count, merge or drop colors before export.
 
