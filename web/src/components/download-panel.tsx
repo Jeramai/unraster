@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  ArrowCounterClockwiseIcon,
   CaretDownIcon,
   CheckIcon,
   DownloadSimpleIcon,
@@ -20,10 +19,9 @@ const ORDER: Format[] = ['svg', 'pdf', 'eps', 'dxf', 'png'];
 type Props = {
   fileName: string;
   result: VectorResult;
-  onReset: () => void;
 };
 
-export function DownloadPanel({ fileName, result, onReset }: Props) {
+export function DownloadPanel({ fileName, result }: Props) {
   const stem = fileName.replace(/\.[^.]+$/, '') || 'image';
   const [format, setFormat] = useState<Format>('svg');
   const primary = useRef<HTMLAnchorElement>(null);
@@ -61,11 +59,7 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
   }, []);
 
   return (
-    <div className="flex items-center justify-between gap-4">
-      <button type="button" className="btn btn-ghost" onClick={onReset}>
-        <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
-        New image
-      </button>
+    <>
       <div className="split">
         <a
           ref={primary}
@@ -125,6 +119,6 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
           downloadAfterUnlock.current = true;
         }}
       />
-    </div>
+    </>
   );
 }

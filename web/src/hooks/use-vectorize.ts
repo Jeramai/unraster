@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Format } from '@/lib/formats';
 import { errorMessage } from '@/lib/messages';
-import { rasterize } from '@/lib/rasterize';
-import { createWorker, fileProblem, jobErrorCode, runJob, type JobResult } from '@/lib/vectorize-job';
+import { resultUrls, revokeUrls } from '@/lib/result-urls';
+import { createWorker, fileProblem, jobErrorCode, runJob } from '@/lib/vectorize-job';
 
 export type VectorResult = {
   width: number;
@@ -20,13 +20,7 @@ export type VectorizeState =
 
 function revoke(state: VectorizeState) {
   if (state.status === 'working' || state.status === 'done') URL.revokeObjectURL(state.previewUrl);
-  if (state.status === 'done') Object.values(state.result.urls).forEach((url) => URL.revokeObjectURL(url));
-}
-
-async function resultUrls({ files, width, height }: JobResult): Promise<Record<Format, string>> {
-  const blobs: Record<Format, Blob> = { ...files, png: await rasterize(files.svg, width, height) };
-  const entries = Object.entries(blobs).map(([format, blob]) => [format, URL.createObjectURL(blob)]);
-  return Object.fromEntries(entries) as Record<Format, string>;
+  if (state.status === 'done') revokeUrls(state.result.urls);
 }
 
 export function useVectorize() {
@@ -75,7 +69,7 @@ export function useVectorize() {
         });
         if (!current()) return;
         const urls = await resultUrls(result);
-        if (!current()) return Object.values(urls).forEach((url) => URL.revokeObjectURL(url));
+        if (!current()) return revokeUrls(urls);
         jobRef.current = null;
         stateRef.current = { status: 'done', file, previewUrl, result: { width: result.width, height: result.height, urls } };
         setState(stateRef.current);

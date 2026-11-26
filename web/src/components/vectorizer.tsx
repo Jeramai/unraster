@@ -1,5 +1,6 @@
 'use client';
 
+import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
 import { BulkView } from '@/components/bulk-view';
 import { CompareViewer } from '@/components/compare-viewer';
 import { DownloadPanel } from '@/components/download-panel';
@@ -54,6 +55,7 @@ export function Vectorizer() {
           skipped={bulk.skipped}
           archive={bulk.archive}
           onRetry={bulk.retry}
+          urlsFor={bulk.urlsFor}
           onReset={bulk.reset}
         />}
 
@@ -65,7 +67,13 @@ export function Vectorizer() {
             width={state.result.width}
             height={state.result.height}
           />
-          <DownloadPanel fileName={state.file.name} result={state.result} onReset={reset} />
+          <div className="flex items-center justify-between gap-4">
+            <button type="button" className="btn btn-ghost" onClick={reset}>
+              <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
+              New image
+            </button>
+            <DownloadPanel fileName={state.file.name} result={state.result} />
+          </div>
         </>
       )}
 

@@ -14,6 +14,7 @@ import {
 import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CompareViewer } from '@/components/compare-viewer';
+import { DownloadPanel } from '@/components/download-panel';
 import { UpgradeDialog } from '@/components/upgrade-dialog';
 import { useAnchoredPopover } from '@/hooks/use-anchored-popover';
 import { MAX_BULK_FILES, type BulkItem } from '@/hooks/use-bulk-vectorize';
@@ -28,6 +29,7 @@ type Props = {
   skipped: number;
   archive: (format: Format) => Promise<Blob>;
   onRetry: (id: number) => void;
+  urlsFor: (id: number) => Promise<Record<Format, string>>;
   onReset: () => void;
 };
 
@@ -75,7 +77,7 @@ function save(blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
+export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }: Props) {
   const [openId, setOpenId] = useState<number | null>(null);
   const back = useRef<HTMLButtonElement>(null);
   const converted = items.filter((item) => item.result);
@@ -90,7 +92,26 @@ export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
     setOpenId(null);
     requestAnimationFrame(() => document.getElementById(thumbId(id))?.focus());
   };
-  const step = (delta: number) => setOpenId(converted[(index + delta + converted.length) % converted.length].id);
+  const neighbor = (delta: number) => converted[(index + delta + converted.length) % converted.length];
+  const step = (delta: number) => setOpenId(neighbor(delta).id);
+
+  const [urlsById, setUrlsById] = useState<ReadonlyMap<number, Record<Format, string>>>(new Map());
+  const openedUrls = opened && urlsById.get(opened.id);
+  const prevId = opened ? neighbor(-1).id : null;
+  const nextId = opened ? neighbor(1).id : null;
+  useEffect(() => {
+    let live = true;
+    for (const id of [opened?.id ?? null, nextId, prevId]) {
+      if (id === null) continue;
+      urlsFor(id).then(
+        (urls) => live && setUrlsById((map) => (map.has(id) ? map : new Map(map).set(id, urls))),
+        () => {},
+      );
+    }
+    return () => {
+      live = false;
+    };
+  }, [opened?.id, prevId, nextId, urlsFor]);
 
   const keys = useRef<(event: KeyboardEvent) => void>(() => {});
   useEffect(() => {
@@ -229,7 +250,13 @@ export function BulkView({ items, skipped, archive, onRetry, onReset }: Props) {
             <p role="status" className="sr-only">
               {running ? '' : `${converted.length} of ${items.length} images converted.`}
             </p>
-            <div className="split">
+            {opened?.result && openedUrls && (
+              <DownloadPanel
+                fileName={opened.file.name}
+                result={{ width: opened.result.width, height: opened.result.height, urls: openedUrls }}
+              />
+            )}
+            <div className="split" hidden={Boolean(opened)}>
               <button
                 ref={primary}
                 type="button"

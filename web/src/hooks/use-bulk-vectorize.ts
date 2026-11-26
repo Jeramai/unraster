@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Format } from '@/lib/formats';
 import { errorMessage } from '@/lib/messages';
 import { rasterize } from '@/lib/rasterize';
+import { resultUrls, revokeUrls } from '@/lib/result-urls';
 import { createTaskQueue, type TaskQueue } from '@/lib/task-queue';
 import { createWorker, fileProblem, jobErrorCode, runJob, type JobResult } from '@/lib/vectorize-job';
 import { uniqueNames, zip } from '@/lib/zip';
@@ -43,6 +44,12 @@ export function useBulkVectorize() {
   const [skipped, setSkipped] = useState(0);
   const itemsRef = useRef(items);
   const queueRef = useRef<TaskQueue<number> | null>(null);
+  const urlsRef = useRef(new Map<number, Promise<Record<Format, string>>>());
+
+  const dropUrls = useCallback(() => {
+    urlsRef.current.forEach((urls) => urls.then(revokeUrls, () => {}));
+    urlsRef.current = new Map();
+  }, []);
 
   const patch = useCallback((id: number, change: Partial<BulkItem>) => {
     itemsRef.current = itemsRef.current.map((item) => (item.id === id ? { ...item, ...change } : item));
@@ -52,11 +59,12 @@ export function useBulkVectorize() {
   const reset = useCallback(() => {
     queueRef.current?.stop();
     queueRef.current = null;
+    dropUrls();
     revoke(itemsRef.current);
     itemsRef.current = [];
     setItems([]);
     setSkipped(0);
-  }, []);
+  }, [dropUrls]);
 
   const start = useCallback(
     (files: File[]) => {
@@ -115,6 +123,18 @@ export function useBulkVectorize() {
     [patch],
   );
 
+  const urlsFor = useCallback((id: number) => {
+    const cached = urlsRef.current.get(id);
+    if (cached) return cached;
+    const result = itemsRef.current.find((item) => item.id === id)?.result;
+    if (!result) return Promise.reject(new Error('not converted'));
+    const urls = resultUrls(result);
+    const cache = urlsRef.current;
+    cache.set(id, urls);
+    urls.catch(() => cache.delete(id));
+    return urls;
+  }, []);
+
   const archive = useCallback(async (format: Format) => {
     const done = itemsRef.current.flatMap(({ file, result }) => (result ? [{ file, result }] : []));
     const names = uniqueNames(done.map(({ file }) => `${file.name.replace(/\.[^.]+$/, '') || 'image'}.${format}`));
@@ -130,10 +150,11 @@ export function useBulkVectorize() {
   useEffect(
     () => () => {
       queueRef.current?.stop();
+      dropUrls();
       revoke(itemsRef.current);
     },
-    [],
+    [dropUrls],
   );
 
-  return { items, skipped, start, reset, retry, archive };
+  return { items, skipped, start, reset, retry, archive, urlsFor };
 }
