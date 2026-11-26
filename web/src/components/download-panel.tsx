@@ -9,6 +9,7 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
 import { UpgradeDialog } from '@/components/upgrade-dialog';
+import { useAnchoredPopover } from '@/hooks/use-anchored-popover';
 import { useLicense } from '@/hooks/use-license';
 import type { VectorResult } from '@/hooks/use-vectorize';
 import { FORMATS, type Format } from '@/lib/formats';
@@ -25,11 +26,11 @@ type Props = {
 export function DownloadPanel({ fileName, result, onReset }: Props) {
   const stem = fileName.replace(/\.[^.]+$/, '') || 'image';
   const [format, setFormat] = useState<Format>('svg');
-  const [open, setOpen] = useState(false);
   const primary = useRef<HTMLAnchorElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const listId = useId();
+  const open = useAnchoredPopover(trigger, list);
   const { pro } = useLicense();
   const [upgrade, setUpgrade] = useState<LockReason | null>(null);
   const downloadAfterUnlock = useRef(false);
@@ -48,23 +49,6 @@ export function DownloadPanel({ fileName, result, onReset }: Props) {
     event.preventDefault();
     setUpgrade(reason);
   };
-
-  useEffect(() => {
-    const popover = list.current;
-    const button = trigger.current;
-    if (!popover || !button) return;
-    const anchored = CSS.supports('position-area', 'block-start');
-    const onToggle = (event: Event) => {
-      const isOpen = (event as ToggleEvent).newState === 'open';
-      setOpen(isOpen);
-      if (!isOpen || anchored) return;
-      const rect = button.getBoundingClientRect();
-      popover.style.right = `${window.innerWidth - rect.right}px`;
-      popover.style.bottom = `${window.innerHeight - rect.top + 8}px`;
-    };
-    popover.addEventListener('toggle', onToggle);
-    return () => popover.removeEventListener('toggle', onToggle);
-  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

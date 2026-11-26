@@ -173,9 +173,16 @@ p {
   background: var(--fg);
   color: var(--bg);
 
-  &:hover {
+  &:hover:not(:disabled) {
     background: var(--accent);
     color: var(--fg);
+  }
+
+  &:disabled {
+    background: var(--subtle);
+    color: var(--muted);
+    cursor: default;
+    transform: none;
   }
 }
 
@@ -220,12 +227,14 @@ p {
   color: var(--fg);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 16px 40px -12px rgb(0 0 0 / 0.24);
 
-  & a {
+  & :is(a, button) {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+    inline-size: 100%;
     padding: 10px 14px;
+    cursor: pointer;
     border-radius: 16px;
     font-family: var(--font-geist-mono), ui-monospace, monospace;
     font-size: 0.875rem;
@@ -452,6 +461,59 @@ p {
     &:hover {
       translate: 0 -4px;
     }
+  }
+}
+
+.bulk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  align-content: start;
+  gap: 24px 16px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.bulk-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-inline-size: 0;
+}
+
+.bulk-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--subtle);
+  color: var(--danger);
+
+  & img {
+    padding: 12px;
+    transition: opacity 300ms var(--ease-fluid);
+  }
+
+  & progress.bar {
+    position: absolute;
+    inset-inline: 12px;
+    inset-block-end: 12px;
+    inline-size: auto;
+  }
+
+  & svg {
+    position: relative;
+  }
+
+  [data-status="queued"] > & img {
+    opacity: 0.3;
+  }
+
+  [data-status="error"] > & img {
+    display: none;
   }
 }
 

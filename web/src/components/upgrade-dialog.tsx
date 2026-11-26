@@ -9,6 +9,7 @@ import { PLANS, PORTAL_URL, type LockReason } from '@/lib/pro';
 const REASONS: Record<LockReason, string> = {
   format: 'EPS and DXF are Pro formats.',
   size: 'Images above 1.5 MP need Pro.',
+  bulk: 'Bulk downloads need Pro.',
 };
 
 const ERRORS: Record<LicenseError, string> = {

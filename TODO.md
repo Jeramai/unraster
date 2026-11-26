@@ -9,7 +9,7 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 - [x] Polar account: identity, payouts, support@unraster.app and domain verified; approved 2026-11-26.
 - [x] Pro lock: EPS, DXF and images above 1.5 MP convert for everyone; the download opens the upgrade dialog. Keys are checked in the browser against Polar and rechecked once a day.
 - [x] Pro entry point in the header: plans with prices, enter or remove a license key, and auto-unlock after checkout through the Polar customer session token.
-- [ ] Bulk upload and convert: drop many images or a folder, convert them in a queue, download one zip.
+- [x] Bulk upload and convert: drop, paste or pick many images or a folder (up to 100), convert them in a queue, download one zip (Pro).
 - [ ] Parallel bulk: one worker per CPU core.
 - [ ] Background removal: drop the paper color and export with a transparent background.
 - [ ] Installable PWA that works offline.

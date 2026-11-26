@@ -19,7 +19,7 @@ export const PLANS: readonly Plan[] = [
 export const PRO_FORMATS: readonly Format[] = ['eps', 'dxf'];
 export const FREE_MAX_PIXELS = 1_500_000;
 
-export type LockReason = 'format' | 'size';
+export type LockReason = 'format' | 'size' | 'bulk';
 
 export function lockReason(format: Format, width: number, height: number, pro: boolean): LockReason | null {
   if (pro) return null;

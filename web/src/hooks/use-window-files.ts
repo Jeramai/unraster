@@ -1,23 +1,20 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { droppedFiles, pickFiles } from '@/lib/collect-files';
 
 function hasFiles(event: DragEvent) {
   return event.dataTransfer?.types.includes('Files') ?? false;
 }
 
-function firstImage(files: FileList | undefined | null): File | null {
-  return Array.from(files ?? []).find((file) => file.type.startsWith('image/')) ?? files?.[0] ?? null;
-}
-
-export function useWindowFiles(onFile: (file: File) => void, enabled: boolean) {
+export function useWindowFiles(onFiles: (files: File[]) => void, enabled: boolean) {
   const [dragging, setDragging] = useState(false);
   const depth = useRef(0);
-  const onFileRef = useRef(onFile);
+  const onFilesRef = useRef(onFiles);
 
   useEffect(() => {
-    onFileRef.current = onFile;
-  }, [onFile]);
+    onFilesRef.current = onFiles;
+  }, [onFiles]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -37,18 +34,19 @@ export function useWindowFiles(onFile: (file: File) => void, enabled: boolean) {
       if (depth.current === 0) setDragging(false);
     };
     const drop = (event: DragEvent) => {
-      if (!hasFiles(event)) return;
+      if (!hasFiles(event) || !event.dataTransfer) return;
       event.preventDefault();
       depth.current = 0;
       setDragging(false);
-      const file = firstImage(event.dataTransfer?.files);
-      if (file) onFileRef.current(file);
+      droppedFiles(event.dataTransfer).then((files) => {
+        if (files.length) onFilesRef.current(files);
+      });
     };
     const paste = (event: ClipboardEvent) => {
-      const file = firstImage(event.clipboardData?.files);
-      if (!file) return;
+      const files = pickFiles(Array.from(event.clipboardData?.files ?? []));
+      if (!files.length) return;
       event.preventDefault();
-      onFileRef.current(file);
+      onFilesRef.current(files);
     };
 
     window.addEventListener('dragenter', enter);

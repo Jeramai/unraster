@@ -1,0 +1,186 @@
+'use client';
+
+import {
+  ArrowCounterClockwiseIcon,
+  CaretDownIcon,
+  CheckIcon,
+  DownloadSimpleIcon,
+  LockSimpleIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react';
+import Image from 'next/image';
+import { useEffect, useId, useRef, useState } from 'react';
+import { UpgradeDialog } from '@/components/upgrade-dialog';
+import { useAnchoredPopover } from '@/hooks/use-anchored-popover';
+import type { BulkItem } from '@/hooks/use-bulk-vectorize';
+import { useLicense } from '@/hooks/use-license';
+import { FORMATS, type Format } from '@/lib/formats';
+
+const ORDER: Format[] = ['svg', 'pdf', 'eps', 'dxf', 'png'];
+const ZIP_NAME = 'unraster.zip';
+
+type Props = {
+  items: BulkItem[];
+  archive: (format: Format) => Promise<Blob>;
+  onReset: () => void;
+};
+
+function save(blob: Blob) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = ZIP_NAME;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+export function BulkView({ items, archive, onReset }: Props) {
+  const [format, setFormat] = useState<Format>('svg');
+  const [zipping, setZipping] = useState(false);
+  const [upgrade, setUpgrade] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const primary = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const listId = useId();
+  const open = useAnchoredPopover(trigger, list);
+  const downloadAfterUnlock = useRef(false);
+  const { pro } = useLicense();
+
+  const finished = items.filter((item) => item.status === 'done' || item.status === 'error').length;
+  const converted = items.filter((item) => item.status === 'done').length;
+  const running = finished < items.length;
+  const blocked = running || zipping || converted === 0;
+
+  const download = async (chosen: Format) => {
+    if (!pro) return setUpgrade(true);
+    setZipping(true);
+    setFailed(false);
+    try {
+      save(await archive(chosen));
+    } catch {
+      setFailed(true);
+    } finally {
+      setZipping(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!pro || !downloadAfterUnlock.current) return;
+    downloadAfterUnlock.current = false;
+    setUpgrade(false);
+    primary.current?.click();
+  }, [pro]);
+
+  return (
+    <>
+      <ul className="bulk-grid" aria-label="Images">
+        {items.map((item) => (
+          <li key={item.id} className="bulk-tile" data-status={item.status}>
+            <div className="bulk-thumb">
+              <Image
+                src={item.result?.svgUrl ?? item.previewUrl}
+                alt=""
+                fill
+                unoptimized
+                className={item.result ? 'object-contain' : 'tracing object-contain'}
+              />
+              {item.status === 'working' && (
+                <progress
+                  className="bar"
+                  aria-label={`Converting ${item.file.name}`}
+                  max={100}
+                  {...(item.percent === null ? {} : { value: item.percent })}
+                />
+              )}
+              {item.status === 'error' && <WarningCircleIcon size={28} weight="bold" aria-hidden />}
+            </div>
+            <p className="truncate text-sm font-medium" title={item.file.name}>
+              {item.file.name}
+            </p>
+            {item.error && <p className="text-sm text-danger">{item.error}</p>}
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex flex-col gap-4">
+        {running && <progress className="bar" aria-label="Images converted" max={items.length} value={finished} />}
+        <div className="flex items-center justify-between gap-4">
+          <button type="button" className="btn btn-ghost" onClick={onReset}>
+            <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
+            New images
+          </button>
+          <div className="flex items-center gap-4">
+            {failed && (
+              <p role="alert" className="flex items-center gap-2 text-sm font-medium text-danger">
+                <WarningCircleIcon size={16} weight="bold" aria-hidden />
+                Could not make the ZIP. Try again.
+              </p>
+            )}
+            <p aria-hidden className="font-mono text-sm font-medium text-muted tabular-nums">
+              {converted}/{items.length}
+            </p>
+            <p role="status" className="sr-only">
+              {running ? '' : `${converted} of ${items.length} images converted.`}
+            </p>
+            <div className="split">
+              <button
+                ref={primary}
+                type="button"
+                className="btn btn-primary"
+                disabled={blocked}
+                onClick={() => download(format)}
+              >
+                {pro ? (
+                  <DownloadSimpleIcon size={20} weight="bold" aria-hidden />
+                ) : (
+                  <LockSimpleIcon size={20} weight="bold" aria-hidden />
+                )}
+                {zipping ? 'Packing' : `Download ${FORMATS[format]} ZIP`}
+              </button>
+              <button
+                ref={trigger}
+                type="button"
+                className="btn btn-primary split-toggle"
+                aria-label="Choose format"
+                aria-expanded={open}
+                disabled={blocked}
+                popoverTarget={listId}
+              >
+                <CaretDownIcon size={16} weight="bold" aria-hidden />
+              </button>
+              <div ref={list} id={listId} popover="auto" className="format-list">
+                {ORDER.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => {
+                      setFormat(item);
+                      list.current?.hidePopover();
+                    }}
+                  >
+                    {FORMATS[item]}
+                    {item === format && <CheckIcon size={16} weight="bold" aria-label="Selected" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <UpgradeDialog
+        open={upgrade}
+        reason="bulk"
+        onClose={() => setUpgrade(false)}
+        onActivated={() => {
+          downloadAfterUnlock.current = true;
+          setUpgrade(false);
+        }}
+        onCheckout={() => {
+          downloadAfterUnlock.current = true;
+        }}
+      />
+    </>
+  );
+}

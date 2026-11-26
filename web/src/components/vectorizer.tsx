@@ -1,18 +1,27 @@
 'use client';
 
+import { BulkView } from '@/components/bulk-view';
 import { CompareViewer } from '@/components/compare-viewer';
 import { DownloadPanel } from '@/components/download-panel';
 import { LoupeHero } from '@/components/loupe-hero';
 import { ProgressCard } from '@/components/progress-card';
 import { SampleRow } from '@/components/sample-row';
 import { UploadCard } from '@/components/upload-card';
+import { useBulkVectorize } from '@/hooks/use-bulk-vectorize';
 import { useVectorize } from '@/hooks/use-vectorize';
 import { useWindowFiles } from '@/hooks/use-window-files';
 
 export function Vectorizer() {
   const { state, start, reset } = useVectorize();
-  const acceptsFiles = state.status === 'idle' || state.status === 'error';
-  const dragging = useWindowFiles(start, acceptsFiles);
+  const bulk = useBulkVectorize();
+  const inBulk = bulk.items.length > 0;
+  const acceptsFiles = !inBulk && (state.status === 'idle' || state.status === 'error');
+  const onFiles = (files: File[]) => {
+    if (files.length === 1) return start(files[0]);
+    reset();
+    bulk.start(files);
+  };
+  const dragging = useWindowFiles(onFiles, acceptsFiles);
 
   return (
     <main id="main" aria-label="Vectorize an image" className="gutter screen">
@@ -28,7 +37,7 @@ export function Vectorizer() {
             </h1>
             <div className="flex items-end gap-4">
               <SampleRow onFile={start} />
-              <UploadCard error={state.status === 'error' ? state.message : null} onFile={start} />
+              <UploadCard error={state.status === 'error' ? state.message : null} onFiles={onFiles} />
             </div>
           </div>
         </>
@@ -39,6 +48,8 @@ export function Vectorizer() {
       {state.status === 'working' && (
         <ProgressCard previewUrl={state.previewUrl} stage={state.stage} percent={state.percent} onCancel={reset} />
       )}
+
+      {inBulk && <BulkView items={bulk.items} archive={bulk.archive} onReset={bulk.reset} />}
 
       {state.status === 'done' && (
         <>

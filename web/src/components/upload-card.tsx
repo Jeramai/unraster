@@ -2,14 +2,15 @@
 
 import { WarningCircleIcon } from '@phosphor-icons/react';
 import { useRef } from 'react';
+import { pickFiles } from '@/lib/collect-files';
 import { ACCEPTED_TYPES } from '@/lib/formats';
 
 type Props = {
   error: string | null;
-  onFile: (file: File) => void;
+  onFiles: (files: File[]) => void;
 };
 
-export function UploadCard({ error, onFile }: Props) {
+export function UploadCard({ error, onFiles }: Props) {
   const input = useRef<HTMLInputElement>(null);
 
   return (
@@ -27,13 +28,14 @@ export function UploadCard({ error, onFile }: Props) {
         ref={input}
         type="file"
         accept={ACCEPTED_TYPES.join(',')}
+        multiple
         className="sr-only"
         tabIndex={-1}
         aria-label="Upload image"
         onChange={(event) => {
-          const file = event.target.files?.[0];
+          const files = pickFiles(Array.from(event.target.files ?? []));
           event.target.value = '';
-          if (file) onFile(file);
+          if (files.length) onFiles(files);
         }}
       />
     </div>
