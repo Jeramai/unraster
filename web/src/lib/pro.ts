@@ -3,6 +3,8 @@ import type { Format } from '@/lib/formats';
 export const POLAR_ORG_ID = '010ffa58-9f73-416a-a209-980316425f78';
 export const PORTAL_URL = 'https://polar.sh/unraster/portal';
 
+const DAY_PASS_URL = 'https://buy.polar.sh/polar_cl_3PWqyzwaoeMfKBLH4YpPkdTqLTfIsEYcEHSQp00F0am';
+
 export type Plan = { name: string; price: string; deal?: string; url: string };
 
 export const PLANS: readonly Plan[] = [
@@ -13,8 +15,19 @@ export const PLANS: readonly Plan[] = [
     url: 'https://buy.polar.sh/polar_cl_ZvPwweTUIO3kxpf8bqTu3nazbqzvPrAMbxMMu2WFepN',
   },
   { name: 'Monthly', price: '$7/mo', url: 'https://buy.polar.sh/polar_cl_SjefswqSoP52Xi5U2DozYlVR8FBVeMS0OiVPq1qMLOH' },
-  { name: 'Day pass', price: '$3', url: 'https://buy.polar.sh/polar_cl_3PWqyzwaoeMfKBLH4YpPkdTqLTfIsEYcEHSQp00F0am' },
+  { name: 'Day pass', price: '$3', url: DAY_PASS_URL },
 ];
+
+// Polar license keys have four or more dash-separated groups; discount codes do not.
+export function isLicenseKey(input: string) {
+  return input.split('-').length >= 4;
+}
+
+export function codeCheckoutUrl(code: string) {
+  const url = new URL(DAY_PASS_URL);
+  url.searchParams.set('discount_code', code);
+  return url.href;
+}
 
 export const PRO_FORMATS: readonly Format[] = ['eps', 'dxf'];
 export const FREE_MAX_PIXELS = 1_500_000;

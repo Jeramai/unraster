@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { saveLicense, useLicense } from '@/hooks/use-license';
 import { validateLicense, type License, type LicenseError } from '@/lib/license';
-import { PLANS, PORTAL_URL, type LockReason } from '@/lib/pro';
+import { codeCheckoutUrl, isLicenseKey, PLANS, PORTAL_URL, type LockReason } from '@/lib/pro';
 
 const REASONS: Record<LockReason, string> = {
   format: 'EPS and DXF are Pro formats.',
@@ -47,6 +47,11 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
     event.preventDefault();
     const key = String(new FormData(event.currentTarget).get('key') ?? '').trim();
     if (!key) return;
+    if (!isLicenseKey(key)) {
+      window.open(codeCheckoutUrl(key), '_blank', 'noopener');
+      onCheckout?.();
+      return;
+    }
     setChecking(true);
     setError(null);
     const result = await validateLicense(key);
@@ -119,7 +124,7 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
           </p>
           <form className="flex flex-col gap-2" onSubmit={activate}>
             <label htmlFor={keyId} className="text-sm font-medium">
-              License key
+              License key or code
             </label>
             <div className="flex gap-2">
               <input
