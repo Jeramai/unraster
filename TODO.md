@@ -42,7 +42,7 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 ## Site
 
 - [ ] Use-case pages for search traffic: PNG to SVG, JPG to SVG, sketch to vector, logo to vector.
-- [ ] Privacy and terms pages (required before payments).
+- [x] Privacy and terms pages, linked from a footer on every page and from the Pro dialog.
 - [ ] Mobile and accessibility pass on the converter.
 - [ ] Bump the GitHub Actions that still target Node 20 when new majors ship.
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowUpRightIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
+import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { saveLicense, useLicense } from '@/hooks/use-license';
 import { validateLicense, type License, type LicenseError } from '@/lib/license';
@@ -105,6 +106,17 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
               </li>
             ))}
           </ul>
+          <p className="legal-note">
+            Pro starts at purchase. When you activate the key, the right to withdraw ends. Read the{' '}
+            <Link href="/terms" target="_blank" rel="noopener">
+              terms
+            </Link>{' '}
+            and{' '}
+            <Link href="/privacy" target="_blank" rel="noopener">
+              privacy
+            </Link>{' '}
+            pages.
+          </p>
           <form className="flex flex-col gap-2" onSubmit={activate}>
             <label htmlFor={keyId} className="text-sm font-medium">
               License key

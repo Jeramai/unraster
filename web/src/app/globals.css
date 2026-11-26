@@ -28,13 +28,7 @@
   --ease-fluid: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-html,
 body {
-  block-size: 100%;
-}
-
-body {
-  overflow: hidden;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
@@ -78,6 +72,67 @@ p {
   block-size: 100dvh;
 }
 
+.site-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-block: 16px max(16px, env(safe-area-inset-bottom, 0px));
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  color: var(--muted);
+
+  & a {
+    border-radius: 4px;
+    transition: color 300ms var(--ease-fluid);
+
+    &:hover {
+      color: var(--fg);
+    }
+  }
+}
+
+.legal-page {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 100dvh;
+}
+
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-inline-size: 68ch;
+  padding-block: 48px 64px;
+
+  & h2 {
+    margin: 24px 0 0;
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  & p,
+  & li {
+    text-wrap: pretty;
+  }
+
+  & ul {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding-inline-start: 20px;
+    list-style: disc;
+  }
+
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
 .gutter {
   padding-inline: var(--gutter) var(--gutter-end);
 }
@@ -108,7 +163,7 @@ p {
 }
 
 .loupe {
-  position: fixed;
+  position: absolute;
   inset: 0;
   z-index: -1;
   cursor: crosshair;
@@ -394,6 +449,18 @@ p {
   letter-spacing: -0.03em;
 }
 
+.legal-note {
+  margin-block-start: -8px;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--muted);
+
+  & a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
 .upgrade-close {
   position: absolute;
   top: 16px;
@@ -472,6 +539,7 @@ p {
   margin: 0;
   padding: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
