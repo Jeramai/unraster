@@ -7,6 +7,8 @@ import { rasterize } from '@/lib/rasterize';
 import { createWorker, fileProblem, jobErrorCode, runJob, type JobResult } from '@/lib/vectorize-job';
 import { uniqueNames, zip } from '@/lib/zip';
 
+export const MAX_BULK_FILES = 100;
+
 export type BulkItem = {
   id: number;
   file: File;
@@ -26,6 +28,7 @@ function revoke(items: BulkItem[]) {
 
 export function useBulkVectorize() {
   const [items, setItems] = useState<BulkItem[]>([]);
+  const [skipped, setSkipped] = useState(0);
   const itemsRef = useRef(items);
   const runRef = useRef<object | null>(null);
   const workerRef = useRef<Worker | null>(null);
@@ -46,6 +49,7 @@ export function useBulkVectorize() {
     revoke(itemsRef.current);
     itemsRef.current = [];
     setItems([]);
+    setSkipped(0);
   }, [endWorker]);
 
   const start = useCallback(
@@ -54,7 +58,8 @@ export function useBulkVectorize() {
       const run = {};
       runRef.current = run;
       const current = () => runRef.current === run;
-      itemsRef.current = files.map((file, id) => {
+      setSkipped(Math.max(0, files.length - MAX_BULK_FILES));
+      itemsRef.current = files.slice(0, MAX_BULK_FILES).map((file, id) => {
         const problem = fileProblem(file);
         return {
           id,
@@ -110,5 +115,5 @@ export function useBulkVectorize() {
     [],
   );
 
-  return { items, start, reset, archive };
+  return { items, skipped, start, reset, archive };
 }

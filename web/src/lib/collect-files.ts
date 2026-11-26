@@ -1,7 +1,5 @@
 import { ACCEPTED_TYPES } from '@/lib/formats';
 
-export const MAX_BULK_FILES = 100;
-
 function readFile(entry: FileSystemFileEntry) {
   return new Promise<File>((resolve, reject) => entry.file(resolve, reject));
 }
@@ -29,7 +27,7 @@ const byName = (a: File, b: File) => a.name.localeCompare(b.name, undefined, { n
 export function pickFiles(files: File[]) {
   if (files.length <= 1) return files;
   const images = files.filter((file) => ACCEPTED_TYPES.includes(file.type)).sort(byName);
-  return images.length ? images.slice(0, MAX_BULK_FILES) : files.slice(0, 1);
+  return images.length ? images : files.slice(0, 1);
 }
 
 // Entries must be taken while the drop event runs; the browser clears them afterwards.

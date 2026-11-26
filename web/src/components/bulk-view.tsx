@@ -12,7 +12,7 @@ import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
 import { UpgradeDialog } from '@/components/upgrade-dialog';
 import { useAnchoredPopover } from '@/hooks/use-anchored-popover';
-import type { BulkItem } from '@/hooks/use-bulk-vectorize';
+import { MAX_BULK_FILES, type BulkItem } from '@/hooks/use-bulk-vectorize';
 import { useLicense } from '@/hooks/use-license';
 import { FORMATS, type Format } from '@/lib/formats';
 
@@ -21,6 +21,7 @@ const ZIP_NAME = 'unraster.zip';
 
 type Props = {
   items: BulkItem[];
+  skipped: number;
   archive: (format: Format) => Promise<Blob>;
   onReset: () => void;
 };
@@ -34,7 +35,7 @@ function save(blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-export function BulkView({ items, archive, onReset }: Props) {
+export function BulkView({ items, skipped, archive, onReset }: Props) {
   const [format, setFormat] = useState<Format>('svg');
   const [zipping, setZipping] = useState(false);
   const [upgrade, setUpgrade] = useState(false);
@@ -105,19 +106,24 @@ export function BulkView({ items, archive, onReset }: Props) {
 
       <div className="flex flex-col gap-4">
         {running && <progress className="bar" aria-label="Images converted" max={items.length} value={finished} />}
+        {skipped > 0 && (
+          <p className="text-end text-sm font-medium text-muted">
+            Only the first {MAX_BULK_FILES} of {MAX_BULK_FILES + skipped} images.
+          </p>
+        )}
+        {failed && (
+          <p role="alert" className="flex items-center justify-end gap-2 text-sm font-medium text-danger">
+            <WarningCircleIcon size={16} weight="bold" aria-hidden />
+            Could not make the ZIP. Try again.
+          </p>
+        )}
         <div className="flex items-center justify-between gap-4">
           <button type="button" className="btn btn-ghost" onClick={onReset}>
             <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
-            New images
+            <span className="max-sm:sr-only">New images</span>
           </button>
           <div className="flex items-center gap-4">
-            {failed && (
-              <p role="alert" className="flex items-center gap-2 text-sm font-medium text-danger">
-                <WarningCircleIcon size={16} weight="bold" aria-hidden />
-                Could not make the ZIP. Try again.
-              </p>
-            )}
-            <p aria-hidden className="font-mono text-sm font-medium text-muted tabular-nums">
+            <p aria-hidden className="font-mono text-sm font-medium text-muted tabular-nums max-sm:hidden">
               {converted}/{items.length}
             </p>
             <p role="status" className="sr-only">

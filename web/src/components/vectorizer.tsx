@@ -49,7 +49,7 @@ export function Vectorizer() {
         <ProgressCard previewUrl={state.previewUrl} stage={state.stage} percent={state.percent} onCancel={reset} />
       )}
 
-      {inBulk && <BulkView items={bulk.items} archive={bulk.archive} onReset={bulk.reset} />}
+      {inBulk && <BulkView items={bulk.items} skipped={bulk.skipped} archive={bulk.archive} onReset={bulk.reset} />}
 
       {state.status === 'done' && (
         <>
