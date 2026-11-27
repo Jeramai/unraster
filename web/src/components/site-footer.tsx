@@ -4,7 +4,7 @@ import { USE_CASES, type UseCaseSlug } from '@/lib/use-cases';
 type Props = { newTab?: boolean; current?: UseCaseSlug };
 
 export function SiteFooter({ newTab = false, current }: Props) {
-  const target = newTab ? { target: '_blank', rel: 'noopener' } : {};
+  const target = newTab ? { target: '_blank', rel: 'noopener', prefetch: false } : {};
   return (
     <footer className="site-footer gutter">
       <nav aria-label="Converters">
