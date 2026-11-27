@@ -1,11 +1,12 @@
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Vectorizer } from '@/components/vectorizer';
+import { BASE_PATH } from '@/lib/site';
 import { USE_CASES, type UseCase, type UseCaseSlug } from '@/lib/use-cases';
 
 export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
   const useCase: UseCase = USE_CASES[slug];
-  const { heading, howTo, steps, faqs, format } = useCase;
+  const { heading, howTo, steps, faqs, format, example } = useCase;
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -19,7 +20,7 @@ export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
     <>
       <div className="app">
         <SiteHeader />
-        <Vectorizer title={heading} format={format} />
+        <Vectorizer title={heading} format={format} example={{ src: `${BASE_PATH}/examples/${slug}.webp`, alt: example }} />
       </div>
       <section className="gutter" aria-labelledby="how-to">
         <div className="copy">

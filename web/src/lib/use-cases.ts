@@ -13,6 +13,7 @@ export type UseCase = {
   howTo: string;
   steps: string[];
   faqs: Faq[];
+  example: string;
   format?: Format;
 };
 
@@ -46,6 +47,7 @@ const proFormat = (name: string): Faq => ({
 export const USE_CASES = {
   'png-to-svg': {
     label: 'PNG to SVG',
+    example: 'The title of a lemon crate label, as pixels on the left and as a vector on the right',
     title: 'PNG to SVG converter',
     description:
       'Convert PNG images to clean SVG vectors in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
@@ -69,6 +71,7 @@ export const USE_CASES = {
   },
   'jpg-to-svg': {
     label: 'JPG to SVG',
+    example: 'A deer from a 1930s poster, as JPEG pixels on the left and as a vector on the right',
     title: 'JPG to SVG converter',
     description:
       'Convert JPG and JPEG images to clean SVG vectors in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
@@ -92,6 +95,7 @@ export const USE_CASES = {
   },
   'webp-to-svg': {
     label: 'WebP to SVG',
+    example: 'Lemons from a crate label, as pixels on the left and as a vector on the right',
     title: 'WebP to SVG converter',
     description:
       'Convert WebP images to clean SVG vectors in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
@@ -114,6 +118,7 @@ export const USE_CASES = {
   },
   'image-to-svg': {
     label: 'Image to SVG',
+    example: 'A car from a 1930s poster, as pixels on the left and as a vector on the right',
     title: 'Image to SVG converter',
     description:
       'Convert PNG, JPEG, WebP and other images to clean SVG vectors in your browser. Free, with no upload and no account.',
@@ -128,6 +133,7 @@ export const USE_CASES = {
   },
   'photo-to-vector': {
     label: 'Photo to vector',
+    example: 'A tulip photo, as pixels on the left and as a vector on the right',
     title: 'Photo to vector converter',
     description:
       'Turn a photo into a vector illustration in your browser. Download SVG, PDF, EPS or DXF. No upload and no account.',
@@ -153,8 +159,37 @@ export const USE_CASES = {
       FREE_AND_PRO,
     ],
   },
+  'image-to-svg-for-cricut': {
+    label: 'SVG for Cricut',
+    example: 'Poster lettering, as pixels on the left and as a cut-ready vector on the right',
+    title: 'Image to SVG for Cricut',
+    description:
+      'Turn a PNG or JPG into an SVG cut file for Cricut Design Space, in your browser. Free, with no upload and no account.',
+    heading: ['Turn an image', 'into a Cricut SVG'],
+    howTo: 'How to convert an image to SVG for Cricut',
+    steps: [
+      'Drop a PNG or JPG on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Download the SVG, then upload it in Cricut Design Space.',
+    ],
+    faqs: [
+      {
+        question: 'How do I open the SVG in Design Space?',
+        answer:
+          'Select Upload, then Upload Image, and open the SVG. Each color is a separate layer. Hide the background layer before you cut.',
+      },
+      {
+        question: 'Which images cut best?',
+        answer:
+          'Logos, text, silhouettes and clip art with a few flat colors and clear edges. A photo gives many small layers that are hard to cut.',
+      },
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
   'sketch-to-vector': {
     label: 'Sketch to vector',
+    example: 'A pen drawing of a face, as pixels on the left and as a vector on the right',
     title: 'Sketch to vector converter',
     description:
       'Turn a scanned or photographed sketch into a vector file in your browser. Download SVG, PDF, EPS or DXF. No upload and no account.',
@@ -182,6 +217,7 @@ export const USE_CASES = {
   },
   'logo-to-vector': {
     label: 'Logo to vector',
+    example: 'A Red Ball logo, as pixels on the left and as a vector on the right',
     title: 'Logo to vector converter',
     description:
       'Turn a logo image into a scalable vector in your browser. Download SVG, PDF, EPS or DXF for web, print and cutting. No upload and no account.',
@@ -209,6 +245,7 @@ export const USE_CASES = {
   },
   'png-to-dxf': {
     label: 'PNG to DXF',
+    example: 'Deer from a 1930s poster, as pixels on the left and as DXF outlines on the right',
     title: 'PNG to DXF converter',
     description:
       'Convert PNG and JPG images to DXF files for CAD, laser cutters and CNC machines. Runs in your browser, with no upload.',
@@ -237,6 +274,7 @@ export const USE_CASES = {
   },
   'jpg-to-dxf': {
     label: 'JPG to DXF',
+    example: 'Poster lettering, as JPEG pixels on the left and as DXF outlines on the right',
     title: 'JPG to DXF converter',
     description:
       'Convert JPG images to DXF files for CAD, laser cutters and CNC machines. Runs in your browser, with no upload.',
@@ -262,8 +300,34 @@ export const USE_CASES = {
     ],
     format: 'dxf',
   },
+  'image-to-dxf': {
+    label: 'Image to DXF',
+    example: 'A Red Ball logo, as pixels on the left and as DXF outlines on the right',
+    title: 'Image to DXF converter',
+    description:
+      'Convert PNG, JPEG, WebP and other images to DXF outlines for CAD, laser and CNC. Runs in your browser, with no upload.',
+    heading: ['Turn an image', 'into a DXF file'],
+    howTo: 'How to convert an image to DXF',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the DXF.',
+    ],
+    faqs: [
+      proFormat('DXF'),
+      {
+        question: 'How are colors stored in the DXF?',
+        answer:
+          'Each color is on its own layer. Turn off the layers that you do not need, for example the background, before you cut.',
+      },
+      FILES,
+      PRIVATE,
+    ],
+    format: 'dxf',
+  },
   'png-to-eps': {
     label: 'PNG to EPS',
+    example: 'A mountain from a crate label, as pixels on the left and as a vector on the right',
     title: 'PNG to EPS converter',
     description:
       'Convert PNG and JPG images to EPS vector files for print and design tools. Runs in your browser, with no upload.',

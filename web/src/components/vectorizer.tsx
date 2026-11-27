@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react';
+import Image from 'next/image';
 import { BulkView } from '@/components/bulk-view';
 import { CompareViewer } from '@/components/compare-viewer';
 import { DownloadPanel } from '@/components/download-panel';
@@ -15,9 +16,9 @@ import type { Format } from '@/lib/formats';
 
 const HOME_TITLE: [string, string] = ['Turn any image', 'into a clean vector'];
 
-type Props = { title?: [string, string]; format?: Format };
+type Props = { title?: [string, string]; format?: Format; example?: { src: string; alt: string } };
 
-export function Vectorizer({ title = HOME_TITLE, format }: Props) {
+export function Vectorizer({ title = HOME_TITLE, format, example }: Props) {
   const { state, start, reset, fail } = useVectorize();
   const bulk = useBulkVectorize();
   const inBulk = bulk.items.length > 0;
@@ -28,23 +29,39 @@ export function Vectorizer({ title = HOME_TITLE, format }: Props) {
     bulk.start(files);
   };
   const dragging = useWindowFiles(onFiles, acceptsFiles);
+  const heading = (
+    <h1 className="display-title">
+      {title[0]}
+      <br />
+      {title[1]}
+    </h1>
+  );
+  const actions = (
+    <div className="flex flex-wrap items-end gap-4">
+      <SampleRow onFile={start} onError={() => fail('sample')} />
+      <UploadCard error={state.status === 'error' ? state.message : null} onFiles={onFiles} />
+    </div>
+  );
 
   return (
-    <main id="main" aria-label="Vectorize an image" className="gutter screen">
-      {acceptsFiles && (
+    <main id="main" aria-label="Vectorize an image" className={`gutter ${example && acceptsFiles ? 'intro' : 'screen'}`}>
+      {acceptsFiles && example && (
+        <>
+          <div className="flex flex-col items-start gap-6">
+            {heading}
+            {actions}
+          </div>
+          <Image src={example.src} alt={example.alt} width={1120} height={840} preload className="example" />
+        </>
+      )}
+
+      {acceptsFiles && !example && (
         <>
           <LoupeHero />
           <div className="touch-none" />
           <div className="flex flex-wrap items-end justify-between gap-6">
-            <h1 className="display-title">
-              {title[0]}
-              <br />
-              {title[1]}
-            </h1>
-            <div className="flex flex-wrap items-end gap-4">
-              <SampleRow onFile={start} onError={() => fail('sample')} />
-              <UploadCard error={state.status === 'error' ? state.message : null} onFiles={onFiles} />
-            </div>
+            {heading}
+            {actions}
           </div>
         </>
       )}

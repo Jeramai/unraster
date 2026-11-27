@@ -176,6 +176,42 @@ p {
   padding-block-end: max(24px, env(safe-area-inset-bottom, 0px));
 }
 
+.app:has(> .intro) {
+  block-size: auto;
+
+  & + section .copy {
+    padding-block-start: 16px;
+  }
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding-block: 16px 8px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+    padding-block: 32px 16px;
+  }
+
+  & .display-title {
+    font-size: clamp(1.625rem, 3.4vw, 3rem);
+  }
+}
+
+.example {
+  justify-self: end;
+  inline-size: 100%;
+  max-inline-size: 560px;
+  block-size: auto;
+  border-radius: 16px;
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+}
+
 .display-title {
   margin: 0;
   font-family: var(--font-unbounded), system-ui, sans-serif;
