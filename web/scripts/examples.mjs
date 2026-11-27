@@ -19,6 +19,7 @@ const EXAMPLES = {
 
 const WIDTH = 1120;
 const HEIGHT = 840;
+const SMALL = 720;
 const OUTLINE = '<style>path{fill:none;stroke:#0a0a0a;stroke-width:1.5px;vector-effect:non-scaling-stroke}</style>';
 
 const web = new URL('../', import.meta.url);
@@ -42,7 +43,7 @@ for (const [slug, { sample, crop, outline = false }] of Object.entries(EXAMPLES)
     .replace(/width="[^"]*" height="[^"]*" viewBox="[^"]*"/, `width="${WIDTH}" height="${HEIGHT}" viewBox="${x} ${y} ${w} ${h}" preserveAspectRatio="xMidYMid slice"`)
     .replace(/(<svg[^>]*>)/, outline ? `$1${OUTLINE}` : '$1');
   const webp = await page.evaluate(
-    async ({ jpg, svg, crop, width, height }) => {
+    async ({ jpg, svg, crop, width, height, smallWidth }) => {
       const load = (src) =>
         new Promise((resolve, reject) => {
           const image = new Image();
@@ -68,11 +69,19 @@ for (const [slug, { sample, crop, outline = false }] of Object.entries(EXAMPLES)
       ctx.restore();
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(width / 2 - 2, 0, 4, height);
-      return canvas.toDataURL('image/webp', 0.8);
+      const small = document.createElement('canvas');
+      small.width = smallWidth;
+      small.height = Math.round((height * smallWidth) / width);
+      const smallCtx = small.getContext('2d');
+      smallCtx.imageSmoothingQuality = 'high';
+      smallCtx.drawImage(canvas, 0, 0, small.width, small.height);
+      return [canvas.toDataURL('image/webp', 0.8), small.toDataURL('image/webp', 0.8)];
     },
-    { jpg: sources[sample].jpg, svg, crop, width: WIDTH, height: HEIGHT },
+    { jpg: sources[sample].jpg, svg, crop, width: WIDTH, height: HEIGHT, smallWidth: SMALL },
   );
-  writeFileSync(new URL(`public/examples/${slug}.webp`, web), Buffer.from(webp.split(',')[1], 'base64'));
+  const write = (name, url) => writeFileSync(new URL(`public/examples/${name}.webp`, web), Buffer.from(url.split(',')[1], 'base64'));
+  write(slug, webp[0]);
+  write(`${slug}-${SMALL}`, webp[1]);
 }
 
 await browser.close();

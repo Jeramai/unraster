@@ -13,6 +13,8 @@ test('every use case page has a generated example image', () => {
   assert.ok(slugs.length > 0);
   for (const slug of slugs) {
     assert.ok(script.includes(`'${slug}':`), `scripts/examples.mjs lacks ${slug}`);
-    assert.ok(existsSync(new URL(`public/examples/${slug}.webp`, web)), `run node scripts/examples.mjs for ${slug}`);
+    for (const file of [slug, `${slug}-720`]) {
+      assert.ok(existsSync(new URL(`public/examples/${file}.webp`, web)), `run bun run examples for ${file}`);
+    }
   }
 });

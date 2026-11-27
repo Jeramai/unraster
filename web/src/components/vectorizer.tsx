@@ -51,7 +51,10 @@ export function Vectorizer({ title = HOME_TITLE, format, example }: Props) {
             {heading}
             {actions}
           </div>
-          <Image src={example.src} alt={example.alt} width={1120} height={840} preload className="example" />
+          <picture className="example">
+            <source srcSet={`${example.src}-720.webp 720w, ${example.src}.webp 1120w`} sizes="(max-width: 767px) calc(100vw - 32px), 560px" />
+            <Image src={`${example.src}.webp`} alt={example.alt} width={1120} height={840} loading="eager" fetchPriority="high" />
+          </picture>
         </>
       )}
 

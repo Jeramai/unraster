@@ -20,7 +20,7 @@ export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
     <>
       <div className="app">
         <SiteHeader />
-        <Vectorizer title={heading} format={format} example={{ src: `${BASE_PATH}/examples/${slug}.webp`, alt: example }} />
+        <Vectorizer title={heading} format={format} example={{ src: `${BASE_PATH}/examples/${slug}`, alt: example }} />
       </div>
       <section className="gutter" aria-labelledby="how-to">
         <div className="copy">

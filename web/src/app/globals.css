@@ -206,10 +206,14 @@ p {
   justify-self: end;
   inline-size: 100%;
   max-inline-size: 560px;
-  block-size: auto;
-  border-radius: 16px;
-  outline: 1px solid var(--line);
-  outline-offset: -1px;
+
+  & img {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 16px;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+  }
 }
 
 .display-title {
