@@ -15,6 +15,9 @@ const EXAMPLES = {
   'jpg-to-dxf': { sample: 'poster', crop: [470, 925, 400, 300], outline: true },
   'image-to-dxf': { sample: 'label', crop: [20, 150, 240, 180], outline: true },
   'png-to-eps': { sample: 'label', crop: [200, 280, 280, 210] },
+  'image-trace': { sample: 'poster', crop: [380, 630, 440, 330] },
+  'illustrator-image-trace-alternative': { sample: 'label', crop: [300, 120, 320, 240] },
+  'inkscape-trace-bitmap-alternative': { sample: 'sketch', crop: [80, 50, 280, 210] },
 };
 
 const WIDTH = 1120;

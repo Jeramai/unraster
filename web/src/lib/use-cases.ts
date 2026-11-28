@@ -72,7 +72,7 @@ export const USE_CASES = {
   'jpg-to-svg': {
     label: 'JPG to SVG',
     example: 'A deer from a 1930s poster, as JPEG pixels on the left and as a vector on the right',
-    title: 'JPG to SVG converter',
+    title: 'JPG and JPEG to SVG converter',
     description:
       'Convert JPG and JPEG images to clean SVG vectors in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
     heading: ['Turn a JPG', 'into a clean SVG'],
@@ -218,9 +218,9 @@ export const USE_CASES = {
   'logo-to-vector': {
     label: 'Logo to vector',
     example: 'A Red Ball logo, as pixels on the left and as a vector on the right',
-    title: 'Logo to vector converter',
+    title: 'Vectorize a logo: logo to vector converter',
     description:
-      'Turn a logo image into a scalable vector in your browser. Download SVG, PDF, EPS or DXF for web, print and cutting. No upload and no account.',
+      'Vectorize a logo image into a scalable vector in your browser. Download SVG, PDF, EPS or DXF for web, print and cutting. No upload and no account.',
     heading: ['Turn a logo', 'into a vector'],
     howTo: 'How to turn a logo into a vector',
     steps: [
@@ -352,6 +352,93 @@ export const USE_CASES = {
       PRIVATE,
     ],
     format: 'eps',
+  },
+  'image-trace': {
+    label: 'Image trace',
+    example: 'A fawn from a 1930s poster, as pixels on the left and as traced vector shapes on the right',
+    title: 'Image trace online: picture to vector',
+    description:
+      'Trace a PNG, JPG or other image into vector shapes in your browser. Download SVG, PDF, EPS or DXF. Free, with no upload and no account.',
+    heading: ['Trace an image', 'into a vector'],
+    howTo: 'How to trace an image online',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster traces each area of color in your browser. Your file stays on your device.',
+      'Compare the original and the trace, then download the format that you need.',
+    ],
+    faqs: [
+      {
+        question: 'What is image tracing?',
+        answer:
+          'Tracing turns the pixels of an image into vector shapes. A vector scales to any size without blur, and you can edit each shape.',
+      },
+      {
+        question: 'Do I set a threshold or a color count?',
+        answer: 'No. Unraster selects the colors and the detail for each image. There are no settings to tune.',
+      },
+      FILES,
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
+  'illustrator-image-trace-alternative': {
+    label: 'Image Trace alternative',
+    example: 'A comet from a crate label, as pixels on the left and as a vector on the right',
+    title: 'Illustrator Image Trace alternative',
+    description:
+      'Trace images into vectors like Image Trace in Adobe Illustrator, without Illustrator. Runs in your browser. Download SVG, PDF, EPS or DXF.',
+    heading: ['Image Trace', 'without Illustrator'],
+    howTo: 'How to trace an image without Illustrator',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Download the SVG, PDF or EPS. Open it in Illustrator to edit the paths.',
+    ],
+    faqs: [
+      {
+        question: 'How is this different from Image Trace in Illustrator?',
+        answer:
+          'Unraster runs in your browser and needs no subscription. It selects the colors and the detail for you, so there are no presets or sliders.',
+      },
+      {
+        question: 'Can I open the result in Illustrator?',
+        answer: 'Yes. Open the SVG, PDF or EPS file. Each shape is an editable path.',
+      },
+      {
+        question: 'Is Unraster made by Adobe?',
+        answer: 'No. Unraster is not affiliated with Adobe. Adobe and Illustrator are trademarks of Adobe.',
+      },
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
+  'inkscape-trace-bitmap-alternative': {
+    label: 'Trace Bitmap alternative',
+    example: 'The hat from a pen drawing, as pixels on the left and as a vector on the right',
+    title: 'Inkscape Trace Bitmap alternative',
+    description:
+      'Trace a bitmap into vector paths like Trace Bitmap in Inkscape, with nothing to install. Runs in your browser. Download SVG, PDF, EPS or DXF.',
+    heading: ['Trace a bitmap', 'without Inkscape'],
+    howTo: 'How to trace a bitmap without Inkscape',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Download the SVG. Open it in Inkscape to edit the paths.',
+    ],
+    faqs: [
+      {
+        question: 'How is this different from Trace Bitmap in Inkscape?',
+        answer:
+          'There is nothing to install and there are no modes or thresholds to tune. Unraster traces all the colors of an image in one step.',
+      },
+      {
+        question: 'Can I edit the result in Inkscape?',
+        answer: 'Yes. Open the SVG. Each area of color is a separate path.',
+      },
+      MANY,
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
   },
 } satisfies Record<string, UseCase>;
 
