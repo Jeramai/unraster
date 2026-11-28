@@ -34,6 +34,12 @@ const MANY: Faq = {
     'Yes. Drop up to 100 images or a folder. Open each result in the viewer and download it. A ZIP of all results needs Pro.',
 };
 
+const FAST: Faq = {
+  question: 'How fast is it?',
+  answer:
+    'A typical image converts in a few seconds on a laptop. Drop up to 100 images at once, and Unraster converts several at the same time.',
+};
+
 const FILES: Faq = {
   question: 'Which files can I convert?',
   answer: 'PNG, JPEG, WebP, GIF, BMP and TIFF images, up to 10 MB each.',
@@ -493,6 +499,98 @@ export const USE_CASES = {
       },
       FILES,
       PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
+  'vector-magic-alternative': {
+    label: 'Vector Magic alternative',
+    example: 'Lemon leaves from a crate label, as pixels on the left and as a vector on the right',
+    title: 'Vector Magic alternative: free vectorizer in your browser',
+    description:
+      'Vectorize up to 100 images at once in your browser, with no upload and no account. Install it as an app and use it offline. Download SVG, PDF, EPS or DXF.',
+    heading: ['A Vector Magic', 'alternative'],
+    howTo: 'How to vectorize an image without Vector Magic',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the format that you need.',
+    ],
+    faqs: [
+      {
+        question: 'How is this different from Vector Magic?',
+        answer:
+          'Unraster runs in your browser and works offline after the first visit. SVG, PDF and PNG files of images up to 1.5 megapixels are free.',
+      },
+      {
+        question: 'Can I install it as an app?',
+        answer:
+          'Yes. Select Install in the address bar of your browser, or Add to Home Screen on a phone. The app converts images without a connection.',
+      },
+      {
+        question: 'Is Unraster made by Vector Magic?',
+        answer: 'No. Unraster is not affiliated with Vector Magic. Vector Magic is a trademark of its owner.',
+      },
+      FAST,
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
+  'vectorizer-ai-alternative': {
+    label: 'Vectorizer.AI alternative',
+    example: 'Lemons from a crate label, as pixels on the left and as a vector on the right',
+    title: 'Vectorizer.AI alternative with no upload',
+    description:
+      'Vectorize images on your own device, up to 100 at once. Your images never go to a server. Free SVG, PDF and PNG downloads, with no account.',
+    heading: ['Vectorize images', 'with no upload'],
+    howTo: 'How to vectorize an image with no upload',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster traces the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the format that you need.',
+    ],
+    faqs: [
+      {
+        question: 'How is this different from Vectorizer.AI?',
+        answer:
+          'Vectorizer.AI converts images on its servers. Unraster converts them in your browser, so your image stays on your device.',
+      },
+      {
+        question: 'Do I need an account or a subscription?',
+        answer: `No. Free downloads need no account. For Pro files, a day pass costs ${DAY_PASS.price}.`,
+      },
+      {
+        question: 'Is Unraster made by Vectorizer.AI?',
+        answer: 'No. Unraster is not affiliated with Vectorizer.AI. Vectorizer.AI is a trademark of its owner.',
+      },
+      FAST,
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
+  'svg-converter-app': {
+    label: 'SVG converter app',
+    example: 'Lettering from a 1930s poster, as pixels on the left and as a vector on the right',
+    title: 'SVG converter app for Mac, Windows and phones',
+    description:
+      'Install Unraster as an app on Mac, Windows, Android or iPhone. Convert PNG and JPG to SVG offline, with no upload and no account.',
+    heading: ['An SVG converter', 'that works offline'],
+    howTo: 'How to install the SVG converter app',
+    steps: [
+      'Open this page in Chrome, Edge or Safari.',
+      'Select Install in the address bar, or Add to Home Screen on a phone.',
+      'Open the app and drop an image. It converts images without a connection.',
+    ],
+    faqs: [
+      {
+        question: 'Does the app work offline?',
+        answer: 'Yes. After the first visit, the converter works without a connection. Your images never leave your device.',
+      },
+      {
+        question: 'Do I need an app store?',
+        answer: 'No. Your browser installs the app from this page. It takes no space for a separate download.',
+      },
+      FAST,
+      FILES,
       FREE_AND_PRO,
     ],
   },

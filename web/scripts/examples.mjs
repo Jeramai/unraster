@@ -20,6 +20,9 @@ const EXAMPLES = {
   'inkscape-trace-bitmap-alternative': { sample: 'sketch', crop: [80, 50, 280, 210] },
   'logo-to-svg': { sample: 'label', crop: [5, 160, 230, 172] },
   'vectorize-image': { sample: 'poster', crop: [240, 330, 480, 360] },
+  'vector-magic-alternative': { sample: 'label', crop: [620, 150, 320, 240] },
+  'vectorizer-ai-alternative': { sample: 'label', crop: [430, 300, 520, 390] },
+  'svg-converter-app': { sample: 'poster', crop: [100, 975, 340, 255] },
 };
 
 const WIDTH = 1120;
