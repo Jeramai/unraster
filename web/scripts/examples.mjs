@@ -18,6 +18,8 @@ const EXAMPLES = {
   'image-trace': { sample: 'poster', crop: [380, 630, 440, 330] },
   'illustrator-image-trace-alternative': { sample: 'label', crop: [300, 120, 320, 240] },
   'inkscape-trace-bitmap-alternative': { sample: 'sketch', crop: [80, 50, 280, 210] },
+  'logo-to-svg': { sample: 'label', crop: [5, 160, 230, 172] },
+  'vectorize-image': { sample: 'poster', crop: [240, 330, 480, 360] },
 };
 
 const WIDTH = 1120;

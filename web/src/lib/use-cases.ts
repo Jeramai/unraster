@@ -440,6 +440,62 @@ export const USE_CASES = {
       FREE_AND_PRO,
     ],
   },
+  'logo-to-svg': {
+    label: 'Logo to SVG',
+    example: 'A Red Ball logo, as pixels on the left and as an SVG on the right',
+    title: 'Logo to SVG converter',
+    description:
+      'Convert a PNG or JPG logo to a clean SVG in your browser. Free, with no upload and no account. Also exports PDF, EPS and DXF.',
+    heading: ['Turn a logo', 'into an SVG'],
+    howTo: 'How to convert a logo to SVG',
+    steps: [
+      'Drop the logo on this page, paste it, or select Upload image.',
+      'Unraster traces the logo in your browser. Your file stays on your device.',
+      'Compare the original and the SVG, then download the SVG.',
+    ],
+    faqs: [
+      {
+        question: 'How do I get the cleanest SVG of my logo?',
+        answer:
+          'Use the largest and sharpest copy of the logo that you have. A logo with flat colors and clear edges gives the fewest shapes.',
+      },
+      {
+        question: 'Can I use the SVG on a website?',
+        answer: 'Yes. Add the SVG as an image or paste its code in the page. It stays sharp at all sizes and on all screens.',
+      },
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
+  'vectorize-image': {
+    label: 'Vectorize image',
+    example: 'A deer in car headlights from a 1930s poster, as pixels on the left and as a vector on the right',
+    title: 'Vectorize an image online: free vectorizer',
+    description:
+      'Vectorize PNG, JPG and other images into scalable vectors in your browser. Download SVG, PDF, EPS or DXF. Free, with no upload and no account.',
+    heading: ['Vectorize', 'any image'],
+    howTo: 'How to vectorize an image',
+    steps: [
+      'Drop an image on this page, paste it, or select Upload image.',
+      'Unraster vectorizes the image in your browser. Your file stays on your device.',
+      'Compare the original and the vector, then download the format that you need.',
+    ],
+    faqs: [
+      {
+        question: 'What does vectorize mean?',
+        answer:
+          'To vectorize an image is to change its pixels into vector shapes. A vector scales to any size without blur, and you can edit each shape.',
+      },
+      {
+        question: 'Which images vectorize best?',
+        answer:
+          'Logos, icons, illustrations and lettering with clear shapes and flat colors. A photo becomes an illustration with flat areas of color.',
+      },
+      FILES,
+      PRIVATE,
+      FREE_AND_PRO,
+    ],
+  },
 } satisfies Record<string, UseCase>;
 
 export type UseCaseSlug = keyof typeof USE_CASES;
