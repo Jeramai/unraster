@@ -4,10 +4,20 @@ export const POLAR_ORG_ID = '010ffa58-9f73-416a-a209-980316425f78';
 export const PORTAL_URL = 'https://polar.sh/unraster/portal';
 
 const DAY_PASS_URL = 'https://buy.polar.sh/polar_cl_3PWqyzwaoeMfKBLH4YpPkdTqLTfIsEYcEHSQp00F0am';
+const LIFETIME_URL = 'https://buy.polar.sh/polar_cl_pG24Tsl2t1gnIAAAGfjAgzfAb6HX2EeWSeQr11OPPKb';
 
-export type Plan = { name: string; price: string; deal?: string; url: string };
+export type Launch = { price: string; code: string; ends: string };
+
+export type Plan = { name: string; price: string; deal?: string; url: string; launch?: Launch };
 
 export const DAY_PASS: Plan = { name: 'Day pass', price: '$3', url: DAY_PASS_URL };
+
+export const LIFETIME: Plan = {
+  name: 'Lifetime',
+  price: '$169',
+  url: LIFETIME_URL,
+  launch: { price: '$129', code: 'LAUNCH', ends: '2027-01-01T00:00:00+01:00' },
+};
 
 export const PLANS: readonly Plan[] = [
   {
@@ -16,9 +26,24 @@ export const PLANS: readonly Plan[] = [
     deal: 'Save 30%',
     url: 'https://buy.polar.sh/polar_cl_ZvPwweTUIO3kxpf8bqTu3nazbqzvPrAMbxMMu2WFepN',
   },
+  LIFETIME,
   { name: 'Monthly', price: '$7/mo', url: 'https://buy.polar.sh/polar_cl_SjefswqSoP52Xi5U2DozYlVR8FBVeMS0OiVPq1qMLOH' },
   DAY_PASS,
 ];
+
+export function launchActive(plan: Plan, now: number) {
+  return plan.launch !== undefined && now < Date.parse(plan.launch.ends);
+}
+
+function withCode(checkout: string, code: string) {
+  const url = new URL(checkout);
+  url.searchParams.set('discount_code', code);
+  return url.href;
+}
+
+export function planCheckoutUrl(plan: Plan, launch: boolean) {
+  return launch && plan.launch ? withCode(plan.url, plan.launch.code) : plan.url;
+}
 
 // Polar license keys have four or more dash-separated groups; discount codes do not.
 export function isLicenseKey(input: string) {
@@ -26,9 +51,7 @@ export function isLicenseKey(input: string) {
 }
 
 export function codeCheckoutUrl(code: string) {
-  const url = new URL(DAY_PASS_URL);
-  url.searchParams.set('discount_code', code);
-  return url.href;
+  return withCode(DAY_PASS_URL, code);
 }
 
 export const PRO_FORMATS: readonly Format[] = ['eps', 'dxf'];

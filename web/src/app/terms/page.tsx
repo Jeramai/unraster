@@ -36,6 +36,7 @@ export default function Terms() {
       <ul>
         <li>The day pass gives Pro for 24 hours from the purchase.</li>
         <li>The monthly and yearly plans renew at the end of each period until you cancel.</li>
+        <li>The lifetime plan gives Pro with no end date. It does not renew.</li>
         <li>
           Cancel at any time in the <a href={PORTAL_URL}>customer portal</a>. Pro stays active until the end of the
           paid period.

@@ -2,10 +2,19 @@
 
 import { ArrowUpRightIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { saveLicense, useLicense } from '@/hooks/use-license';
 import { validateLicense, type License, type LicenseError } from '@/lib/license';
-import { codeCheckoutUrl, isLicenseKey, PLANS, PORTAL_URL, type LockReason } from '@/lib/pro';
+import {
+  codeCheckoutUrl,
+  isLicenseKey,
+  launchActive,
+  planCheckoutUrl,
+  PLANS,
+  PORTAL_URL,
+  type LockReason,
+  type Plan,
+} from '@/lib/pro';
 
 const REASONS: Record<LockReason, string> = {
   format: 'EPS and DXF are Pro formats.',
@@ -101,13 +110,7 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
           <ul className="plans">
             {PLANS.map((plan) => (
               <li key={plan.name}>
-                <a className="plan" href={plan.url} target="_blank" rel="noopener" onClick={onCheckout}>
-                  <span className="flex items-center gap-2">
-                    {plan.name}
-                    {plan.deal && <span className="pro-tag">{plan.deal}</span>}
-                  </span>
-                  <span className="font-mono">{plan.price}</span>
-                </a>
+                <PlanLink plan={plan} onCheckout={onCheckout} />
               </li>
             ))}
           </ul>
@@ -151,6 +154,36 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
         </>
       )}
     </dialog>
+  );
+}
+
+const noSubscribe = () => () => {};
+
+// The static HTML has no launch price, so a build from before the end date never shows it after that date.
+function PlanLink({ plan, onCheckout }: { plan: Plan; onCheckout?: () => void }) {
+  const launch = useSyncExternalStore(noSubscribe, () => launchActive(plan, Date.now()), () => false);
+  const deal = launch ? 'Launch price' : plan.deal;
+  return (
+    <a className="plan" href={planCheckoutUrl(plan, launch)} target="_blank" rel="noopener" onClick={onCheckout}>
+      <span className="flex items-center gap-2">
+        {plan.name}
+        {deal && <span className="pro-tag">{deal}</span>}
+      </span>
+      {launch && plan.launch ? (
+        <span className="flex items-baseline gap-2 font-mono">
+          <s className="font-normal text-muted">
+            <span className="sr-only">Was </span>
+            {plan.price}
+          </s>
+          <span>
+            <span className="sr-only">now </span>
+            {plan.launch.price}
+          </span>
+        </span>
+      ) : (
+        <span className="font-mono">{plan.price}</span>
+      )}
+    </a>
   );
 }
 
