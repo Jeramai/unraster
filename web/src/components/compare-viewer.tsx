@@ -11,6 +11,8 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react';
+import { useUi } from '@/components/ui-provider';
+import { fill } from '@/lib/i18n/fill';
 
 const ZOOMS = [1, 2, 4, 8];
 const ZOOM_KEYS: Record<string, number | null> = { '+': 1, '=': 1, '-': -1, _: -1, '0': null };
@@ -24,6 +26,7 @@ type Props = {
 };
 
 export function CompareViewer({ originalUrl, vectorUrl, width, height, children }: Props) {
+  const ui = useUi();
   const [position, setPosition] = useState(50);
   const [step, setStep] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
@@ -94,11 +97,11 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height, children 
             if (event.currentTarget.hasPointerCapture(event.pointerId)) moveTo(event);
           }}
         >
-          <Image src={originalUrl} alt="Original image" fill unoptimized draggable={false} />
-          <Image src={vectorUrl} alt="Vector result" fill unoptimized draggable={false} className="vector-layer" />
+          <Image src={originalUrl} alt={ui.originalImage} fill unoptimized draggable={false} />
+          <Image src={vectorUrl} alt={ui.vectorResult} fill unoptimized draggable={false} className="vector-layer" />
           <span className="divider" aria-hidden />
-          <span className="chip left-3">Original</span>
-          <span className="chip right-3">Vector</span>
+          <span className="chip left-3">{ui.original}</span>
+          <span className="chip right-3">{ui.vector}</span>
           <input
             type="range"
             className="compare-range"
@@ -106,22 +109,22 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height, children 
             max={100}
             step={0.5}
             value={position}
-            aria-label="Compare original and vector"
-            aria-valuetext={`${Math.round(position)}% original`}
+            aria-label={ui.compare}
+            aria-valuetext={fill(ui.comparePosition, { percent: Math.round(position) })}
             onChange={(event) => setPosition(Number(event.target.value))}
           />
         </div>
       </div>
       <div className="viewer-frame">
-        <div role="group" aria-label="Zoom" className="zoom-controls">
+        <div role="group" aria-label={ui.zoom} className="zoom-controls">
           {step > 0 && (
-            <button type="button" aria-label="Fit to screen" aria-keyshortcuts="0" onClick={() => zoomTo(0)}>
+            <button type="button" aria-label={ui.fitToScreen} aria-keyshortcuts="0" onClick={() => zoomTo(0)}>
               <CornersInIcon size={18} weight="bold" aria-hidden />
             </button>
           )}
           <button
             type="button"
-            aria-label="Zoom out"
+            aria-label={ui.zoomOut}
             aria-keyshortcuts="-"
             disabled={step === 0}
             onClick={() => zoomTo(step - 1)}
@@ -130,7 +133,7 @@ export function CompareViewer({ originalUrl, vectorUrl, width, height, children 
           </button>
           <button
             type="button"
-            aria-label="Zoom in"
+            aria-label={ui.zoomIn}
             aria-keyshortcuts="+"
             disabled={step === ZOOMS.length - 1}
             onClick={() => zoomTo(step + 1)}

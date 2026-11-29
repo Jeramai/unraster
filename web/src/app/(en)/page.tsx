@@ -1,0 +1,26 @@
+import { SiteFooter } from '@/components/site-footer';
+import { SiteHeader } from '@/components/site-header';
+import { Vectorizer } from '@/components/vectorizer';
+import { pageMetadata } from '@/lib/i18n/metadata';
+import { languageAlternates } from '@/lib/i18n/paths';
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/site';
+
+export const metadata = pageMetadata({
+  language: 'en',
+  path: '/',
+  title: { absolute: SITE_TITLE },
+  description: SITE_DESCRIPTION,
+  languages: languageAlternates('home'),
+});
+
+export default function Home() {
+  return (
+    <>
+      <div className="app">
+        <SiteHeader />
+        <Vectorizer />
+      </div>
+      <SiteFooter newTab />
+    </>
+  );
+}

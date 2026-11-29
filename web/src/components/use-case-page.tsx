@@ -1,12 +1,24 @@
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Vectorizer } from '@/components/vectorizer';
+import type { Format } from '@/lib/formats';
+import type { Language } from '@/lib/i18n/locales';
+import { UI } from '@/lib/i18n/ui';
 import { BASE_PATH } from '@/lib/site';
-import { USE_CASES, type UseCase, type UseCaseSlug } from '@/lib/use-cases';
+import { USE_CASES, type Faq, type UseCaseSlug } from '@/lib/use-cases';
 
-export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
-  const useCase: UseCase = USE_CASES[slug];
-  const { heading, howTo, steps, faqs, format, example } = useCase;
+type Props = {
+  slug: string;
+  language?: Language;
+  heading: [string, string];
+  howTo: string;
+  steps: string[];
+  faqs: Faq[];
+  example: string;
+  format?: Format;
+};
+
+export function UseCaseView({ slug, language = 'en', heading, howTo, steps, faqs, example, format }: Props) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -19,7 +31,7 @@ export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
   return (
     <>
       <div className="app">
-        <SiteHeader />
+        <SiteHeader language={language} />
         <Vectorizer title={heading} format={format} example={{ src: `${BASE_PATH}/examples/${slug}`, alt: example }} />
       </div>
       <section className="gutter" aria-labelledby="how-to">
@@ -30,7 +42,7 @@ export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
               <li key={step}>{step}</li>
             ))}
           </ol>
-          <h2>Questions</h2>
+          <h2>{UI[language].questions}</h2>
           {faqs.map(({ question, answer }) => (
             <div key={question} className="contents">
               <h3>{question}</h3>
@@ -39,8 +51,12 @@ export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
           ))}
         </div>
       </section>
-      <SiteFooter newTab current={slug} />
+      <SiteFooter newTab current={slug} language={language} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
     </>
   );
+}
+
+export function UseCasePage({ slug }: { slug: UseCaseSlug }) {
+  return <UseCaseView slug={slug} {...USE_CASES[slug]} />;
 }

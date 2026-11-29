@@ -19,7 +19,7 @@ test('offers the lifetime launch price until the end date', () => {
   const ends = Date.parse(LIFETIME.launch.ends);
   assert.equal(launchActive(LIFETIME, ends - 1), true);
   assert.equal(launchActive(LIFETIME, ends), false);
-  assert.equal(launchActive({ name: 'Monthly', price: '$7/mo', url: 'https://buy.polar.sh/x' }, 0), false);
+  assert.equal(launchActive({ name: 'planMonthly', price: '$7', per: 'perMonth', url: 'https://buy.polar.sh/x' }, 0), false);
 });
 
 test('adds the launch code to the lifetime checkout only during the launch', () => {

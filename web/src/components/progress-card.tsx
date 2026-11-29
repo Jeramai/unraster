@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useUi } from '@/components/ui-provider';
 import { stageLabel } from '@/lib/messages';
 
 type Props = {
@@ -11,6 +12,7 @@ type Props = {
 };
 
 export function ProgressCard({ previewUrl, stage, percent, onCancel }: Props) {
+  const ui = useUi();
   return (
     <>
       <div className="scan">
@@ -25,13 +27,13 @@ export function ProgressCard({ previewUrl, stage, percent, onCancel }: Props) {
         />
         <div className="flex items-end justify-between gap-6">
           <p id="progress-label" className="display-title">
-            {stageLabel(stage)}
+            {stageLabel(stage, ui)}
             <span className="ms-4 font-mono text-base font-medium tracking-normal text-muted tabular-nums">
               {percent === null ? '' : `${percent}%`}
             </span>
           </p>
           <button type="button" className="btn btn-ghost" onClick={onCancel}>
-            Cancel
+            {ui.cancel}
           </button>
         </div>
       </div>

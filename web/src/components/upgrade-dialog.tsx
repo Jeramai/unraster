@@ -2,8 +2,11 @@
 
 import { ArrowUpRightIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useUi } from '@/components/ui-provider';
 import { saveLicense, useLicense } from '@/hooks/use-license';
+import { fill, fillParts } from '@/lib/i18n/fill';
+import type { UiKey } from '@/lib/i18n/ui/en';
 import { validateLicense, type License, type LicenseError } from '@/lib/license';
 import {
   codeCheckoutUrl,
@@ -16,16 +19,16 @@ import {
   type Plan,
 } from '@/lib/pro';
 
-const REASONS: Record<LockReason, string> = {
-  format: 'EPS and DXF are Pro formats.',
-  size: 'Images above 1.5 MP need Pro.',
-  bulk: 'Bulk downloads need Pro.',
+const REASONS: Record<LockReason, UiKey> = {
+  format: 'reasonFormat',
+  size: 'reasonSize',
+  bulk: 'reasonBulk',
 };
 
-const ERRORS: Record<LicenseError, string> = {
-  invalid: 'This key is not valid.',
-  expired: 'This key has expired.',
-  network: 'Could not check the key. Try again.',
+const ERRORS: Record<LicenseError, UiKey> = {
+  invalid: 'keyInvalid',
+  expired: 'keyExpired',
+  network: 'keyNetwork',
 };
 
 type Props = {
@@ -37,6 +40,7 @@ type Props = {
 };
 
 export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }: Props) {
+  const ui = useUi();
   const dialog = useRef<HTMLDialogElement>(null);
   const pressedOutside = useRef(false);
   const { license, pro } = useLicense();
@@ -96,7 +100,7 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
         if (outside) event.currentTarget.close();
       }}
     >
-      <button type="button" className="upgrade-close" aria-label="Close" onClick={() => dialog.current?.close()}>
+      <button type="button" className="upgrade-close" aria-label={ui.close} onClick={() => dialog.current?.close()}>
         <XIcon size={18} weight="bold" aria-hidden />
       </button>
       <h2 id={titleId} className="upgrade-title">
@@ -106,7 +110,7 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
         <ActivePro license={license} />
       ) : (
         <>
-          {reason && <p className="text-muted">{REASONS[reason]}</p>}
+          {reason && <p className="text-muted">{ui[REASONS[reason]]}</p>}
           <ul className="plans">
             {PLANS.map((plan) => (
               <li key={plan.name}>
@@ -115,19 +119,24 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
             ))}
           </ul>
           <p className="legal-note">
-            Pro starts at purchase. When you activate the key, the right to withdraw ends. Read the{' '}
-            <Link href="/terms" target="_blank" rel="noopener">
-              terms
-            </Link>{' '}
-            and{' '}
-            <Link href="/privacy" target="_blank" rel="noopener">
-              privacy
-            </Link>{' '}
-            pages.
+            {fillParts(ui.legalNote, {
+              terms: (
+                <Link href="/terms" target="_blank" rel="noopener">
+                  {ui.termsLink}
+                </Link>
+              ),
+              privacy: (
+                <Link href="/privacy" target="_blank" rel="noopener">
+                  {ui.privacyLink}
+                </Link>
+              ),
+            }).map((part, index) => (
+              <Fragment key={index}>{part}</Fragment>
+            ))}
           </p>
           <form className="flex flex-col gap-2" onSubmit={activate}>
             <label htmlFor={keyId} className="text-sm font-medium">
-              License key or code
+              {ui.licenseKey}
             </label>
             <div className="flex gap-2">
               <input
@@ -141,13 +150,13 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
                 aria-describedby={error ? `${keyId}-error` : undefined}
               />
               <button type="submit" className="btn btn-outline" disabled={checking}>
-                {checking ? 'Checking' : 'Activate'}
+                {checking ? ui.checking : ui.activate}
               </button>
             </div>
             {error && (
               <p id={`${keyId}-error`} role="alert" className="flex items-center gap-2 text-sm font-medium text-danger">
                 <WarningCircleIcon size={16} weight="bold" aria-hidden />
-                {ERRORS[error]}
+                {ui[ERRORS[error]]}
               </p>
             )}
           </form>
@@ -161,47 +170,57 @@ const noSubscribe = () => () => {};
 
 // The static HTML has no launch price, so a build from before the end date never shows it after that date.
 function PlanLink({ plan, onCheckout }: { plan: Plan; onCheckout?: () => void }) {
+  const ui = useUi();
   const launch = useSyncExternalStore(noSubscribe, () => launchActive(plan, Date.now()), () => false);
-  const deal = launch ? 'Launch price' : plan.deal;
+  const deal = launch ? ui.launchPrice : plan.deal && ui[plan.deal];
+  const per = plan.per ? ui[plan.per] : '';
   return (
     <a className="plan" href={planCheckoutUrl(plan, launch)} target="_blank" rel="noopener" onClick={onCheckout}>
       <span className="flex items-center gap-2">
-        {plan.name}
+        {ui[plan.name]}
         {deal && <span className="pro-tag">{deal}</span>}
       </span>
       {launch && plan.launch ? (
         <span className="flex items-baseline gap-2 font-mono">
           <s className="font-normal text-muted">
-            <span className="sr-only">Was </span>
+            <span className="sr-only">{ui.was} </span>
             {plan.price}
+            {per}
           </s>
           <span>
-            <span className="sr-only">now </span>
+            <span className="sr-only">{ui.now} </span>
             {plan.launch.price}
+            {per}
           </span>
         </span>
       ) : (
-        <span className="font-mono">{plan.price}</span>
+        <span className="font-mono">
+          {plan.price}
+          {per}
+        </span>
       )}
     </a>
   );
 }
 
-const DATE = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+}
 
 function ActivePro({ license }: { license: License }) {
+  const ui = useUi();
   return (
     <>
       <p className="text-muted">
-        {license.expiresAt ? `Active until ${DATE.format(new Date(license.expiresAt))}.` : 'Active.'}
+        {license.expiresAt ? fill(ui.activeUntil, { date: formatDate(license.expiresAt, ui.dateLocale) }) : ui.active}
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         <a className="btn btn-outline" href={PORTAL_URL} target="_blank" rel="noopener">
-          Manage
+          {ui.manage}
           <ArrowUpRightIcon size={16} weight="bold" aria-hidden />
         </a>
         <button type="button" className="btn btn-outline" onClick={() => saveLicense(null)}>
-          Remove key
+          {ui.removeKey}
         </button>
       </div>
     </>

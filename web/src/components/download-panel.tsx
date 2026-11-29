@@ -7,11 +7,13 @@ import {
   LockSimpleIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useId, useRef, useState, type MouseEvent } from 'react';
+import { useUi } from '@/components/ui-provider';
 import { UpgradeDialog } from '@/components/upgrade-dialog';
 import { useAnchoredPopover } from '@/hooks/use-anchored-popover';
 import { useLicense } from '@/hooks/use-license';
 import type { VectorResult } from '@/hooks/use-vectorize';
 import { FORMATS, type Format } from '@/lib/formats';
+import { fill } from '@/lib/i18n/fill';
 import { isProFormat, lockReason, type LockReason } from '@/lib/pro';
 
 const ORDER: Format[] = ['svg', 'pdf', 'eps', 'dxf', 'png'];
@@ -23,6 +25,7 @@ type Props = {
 };
 
 export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props) {
+  const ui = useUi();
   const stem = fileName.replace(/\.[^.]+$/, '') || 'image';
   const [format, setFormat] = useState<Format>(initialFormat);
   const primary = useRef<HTMLAnchorElement>(null);
@@ -75,13 +78,13 @@ export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props
           ) : (
             <DownloadSimpleIcon size={20} weight="bold" aria-hidden />
           )}
-          Download {FORMATS[format]}
+          {fill(ui.download, { format: FORMATS[format] })}
         </a>
         <button
           ref={trigger}
           type="button"
           className="btn btn-primary split-toggle"
-          aria-label="Choose format"
+          aria-label={ui.chooseFormat}
           aria-expanded={open}
           popoverTarget={listId}
         >
@@ -102,7 +105,7 @@ export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props
               {FORMATS[item]}
               <span className="flex items-center gap-2">
                 {isProFormat(item) && !pro && <span className="pro-tag">Pro</span>}
-                {item === format && <CheckIcon size={16} weight="bold" aria-label="Selected" />}
+                {item === format && <CheckIcon size={16} weight="bold" aria-label={ui.selected} />}
               </span>
             </a>
           ))}

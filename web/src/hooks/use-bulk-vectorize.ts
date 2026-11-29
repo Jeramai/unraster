@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Format } from '@/lib/formats';
+import { useUi } from '@/components/ui-provider';
 import { errorMessage } from '@/lib/messages';
 import { rasterize } from '@/lib/rasterize';
 import { resultUrls, revokeUrls } from '@/lib/result-urls';
@@ -40,6 +41,7 @@ function revoke(items: BulkItem[]) {
 }
 
 export function useBulkVectorize() {
+  const ui = useUi();
   const [items, setItems] = useState<BulkItem[]>([]);
   const [skipped, setSkipped] = useState(0);
   const itemsRef = useRef(items);
@@ -79,7 +81,7 @@ export function useBulkVectorize() {
           status: problem ? 'error' : 'queued',
           percent: null,
           result: null,
-          error: problem && errorMessage(problem),
+          error: problem && errorMessage(problem, ui),
           retryable: false,
         };
       });
@@ -102,7 +104,7 @@ export function useBulkVectorize() {
             return 'keep';
           } catch (error) {
             const code = jobErrorCode(error);
-            if (current()) patch(id, { status: 'error', error: errorMessage(code), retryable: !FINAL_ERRORS.has(code) });
+            if (current()) patch(id, { status: 'error', error: errorMessage(code, ui), retryable: !FINAL_ERRORS.has(code) });
             return 'discard';
           }
         },
@@ -110,7 +112,7 @@ export function useBulkVectorize() {
       queueRef.current = queue;
       queue.push(...itemsRef.current.filter((item) => item.status === 'queued').map((item) => item.id));
     },
-    [patch, reset],
+    [patch, reset, ui],
   );
 
   const retry = useCallback(
