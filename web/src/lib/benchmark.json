@@ -1,0 +1,150 @@
+{
+  "date": "2026-11-29",
+  "versions": {
+    "unraster": "534a73e",
+    "inkscape": "1.4.4",
+    "vtracer": "0.6.5"
+  },
+  "images": [
+    {
+      "id": "logo",
+      "width": 480,
+      "height": 360,
+      "results": {
+        "unraster": {
+          "bytes": 1812,
+          "gzipBytes": 701,
+          "shapes": 6,
+          "nodes": 36,
+          "ssim": 0.996
+        },
+        "inkscape": {
+          "bytes": 6375,
+          "gzipBytes": 2127,
+          "shapes": 13,
+          "nodes": 162,
+          "ssim": 0.978
+        },
+        "vtracer": {
+          "bytes": 2398,
+          "gzipBytes": 1181,
+          "shapes": 4,
+          "nodes": 58,
+          "ssim": 0.994
+        }
+      }
+    },
+    {
+      "id": "label",
+      "width": 960,
+      "height": 686,
+      "results": {
+        "unraster": {
+          "bytes": 706611,
+          "gzipBytes": 216051,
+          "shapes": 1511,
+          "nodes": 15301,
+          "ssim": 0.664
+        },
+        "inkscape": {
+          "bytes": 776730,
+          "gzipBytes": 340142,
+          "shapes": 1724,
+          "nodes": 18069,
+          "ssim": 0.619
+        },
+        "vtracer": {
+          "bytes": 3455097,
+          "gzipBytes": 1122084,
+          "shapes": 6796,
+          "nodes": 113215,
+          "ssim": 0.745
+        }
+      }
+    },
+    {
+      "id": "poster",
+      "width": 960,
+      "height": 1231,
+      "results": {
+        "unraster": {
+          "bytes": 524527,
+          "gzipBytes": 161593,
+          "shapes": 905,
+          "nodes": 11216,
+          "ssim": 0.833
+        },
+        "inkscape": {
+          "bytes": 639768,
+          "gzipBytes": 277157,
+          "shapes": 1323,
+          "nodes": 15029,
+          "ssim": 0.894
+        },
+        "vtracer": {
+          "bytes": 1009274,
+          "gzipBytes": 346649,
+          "shapes": 2065,
+          "nodes": 30595,
+          "ssim": 0.91
+        }
+      }
+    },
+    {
+      "id": "sketch",
+      "width": 491,
+      "height": 640,
+      "results": {
+        "unraster": {
+          "bytes": 393002,
+          "gzipBytes": 121650,
+          "shapes": 843,
+          "nodes": 8648,
+          "ssim": 0.674
+        },
+        "inkscape": {
+          "bytes": 686200,
+          "gzipBytes": 291311,
+          "shapes": 1739,
+          "nodes": 15285,
+          "ssim": 0.676
+        },
+        "vtracer": {
+          "bytes": 1837897,
+          "gzipBytes": 618671,
+          "shapes": 3478,
+          "nodes": 59941,
+          "ssim": 0.773
+        }
+      }
+    },
+    {
+      "id": "photo",
+      "width": 960,
+      "height": 1280,
+      "results": {
+        "unraster": {
+          "bytes": 1401223,
+          "gzipBytes": 415827,
+          "shapes": 2411,
+          "nodes": 29977,
+          "ssim": 0.611
+        },
+        "inkscape": {
+          "bytes": 1215584,
+          "gzipBytes": 537546,
+          "shapes": 1822,
+          "nodes": 27491,
+          "ssim": 0.633
+        },
+        "vtracer": {
+          "bytes": 6924152,
+          "gzipBytes": 2296761,
+          "shapes": 13543,
+          "nodes": 226117,
+          "ssim": 0.767
+        }
+      }
+    }
+  ]
+}

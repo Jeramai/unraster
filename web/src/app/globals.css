@@ -106,7 +106,7 @@ p {
 
 .legal-page {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
   min-block-size: 100dvh;
 }
 
@@ -154,6 +154,78 @@ p {
     text-decoration: underline;
     text-underline-offset: 3px;
   }
+}
+
+.benchmark {
+  max-inline-size: 960px;
+
+  & > :is(p, ul, h2) {
+    max-inline-size: 68ch;
+  }
+
+  & figure {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+  }
+
+  & figure img {
+    inline-size: 100%;
+    block-size: auto;
+    border-radius: 8px;
+    outline: 1px solid var(--line);
+  }
+
+  & figcaption {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  & table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  & :is(th, td) {
+    padding: 8px 0 8px 16px;
+    border-block-end: 1px solid var(--line);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  & :is(th, td):first-child {
+    padding-inline-start: 0;
+    text-align: start;
+  }
+
+  & thead th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  & tbody th {
+    font-weight: 500;
+  }
+
+  & strong {
+    font-weight: 700;
+  }
+}
+
+.benchmark-crops {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
 }
 
 .gutter {
