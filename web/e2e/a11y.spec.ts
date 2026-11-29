@@ -32,3 +32,19 @@ test('the Pro dialog is accessible and fits the screen', async ({ page }) => {
   await expectAccessible(page);
   await expectFitsScreen(page);
 });
+
+test('the Spanish result view is accessible and fits the screen', async ({ page }) => {
+  await page.goto('/es/');
+  await page.getByRole('group', { name: 'Ejemplos' }).getByRole('button').first().click();
+  await expect(page.getByRole('link', { name: 'Descargar SVG' })).toBeVisible({ timeout: 60_000 });
+  await expectAccessible(page);
+  await expectFitsScreen(page);
+});
+
+test('the Spanish Pro dialog is accessible and fits the screen', async ({ page }) => {
+  await page.goto('/es/');
+  await page.getByRole('button', { name: 'Pro', exact: true }).click();
+  await expect(page.getByRole('dialog')).toContainText('Pase de un día');
+  await expectAccessible(page);
+  await expectFitsScreen(page);
+});

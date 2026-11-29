@@ -8,17 +8,18 @@ import { DownloadPanel } from '@/components/download-panel';
 import { LoupeHero } from '@/components/loupe-hero';
 import { ProgressCard } from '@/components/progress-card';
 import { SampleRow } from '@/components/sample-row';
+import { useUi } from '@/components/ui-provider';
 import { UploadCard } from '@/components/upload-card';
 import { useBulkVectorize } from '@/hooks/use-bulk-vectorize';
 import { useVectorize } from '@/hooks/use-vectorize';
 import { useWindowFiles } from '@/hooks/use-window-files';
 import type { Format } from '@/lib/formats';
 
-const HOME_TITLE: [string, string] = ['Turn any image', 'into a clean vector'];
-
 type Props = { title?: [string, string]; format?: Format; example?: { src: string; alt: string } };
 
-export function Vectorizer({ title = HOME_TITLE, format, example }: Props) {
+export function Vectorizer({ title: customTitle, format, example }: Props) {
+  const ui = useUi();
+  const title = customTitle ?? [ui.homeTitle1, ui.homeTitle2];
   const { state, start, reset, fail } = useVectorize();
   const bulk = useBulkVectorize();
   const inBulk = bulk.items.length > 0;
@@ -44,7 +45,7 @@ export function Vectorizer({ title = HOME_TITLE, format, example }: Props) {
   );
 
   return (
-    <main id="main" aria-label="Vectorize an image" className={`gutter ${example && acceptsFiles ? 'intro' : 'screen'}`}>
+    <main id="main" aria-label={ui.vectorizeLabel} className={`gutter ${example && acceptsFiles ? 'intro' : 'screen'}`}>
       {acceptsFiles && example && (
         <>
           <div className="flex flex-col items-start gap-6">
@@ -95,7 +96,7 @@ export function Vectorizer({ title = HOME_TITLE, format, example }: Props) {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <button type="button" className="btn btn-ghost" onClick={reset}>
               <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
-              <span className="max-sm:sr-only">New image</span>
+              <span className="max-sm:sr-only">{ui.newImage}</span>
             </button>
             <DownloadPanel fileName={state.file.name} result={state.result} initialFormat={format} />
           </div>
@@ -103,12 +104,12 @@ export function Vectorizer({ title = HOME_TITLE, format, example }: Props) {
       )}
 
       <p role="status" className="sr-only">
-        {state.status === 'done' ? 'Vector ready to download.' : ''}
+        {state.status === 'done' ? ui.vectorReady : ''}
       </p>
 
       {dragging && (
         <div className="drop-overlay" aria-hidden>
-          <span>Drop to vectorize</span>
+          <span>{ui.dropToVectorize}</span>
         </div>
       )}
     </main>

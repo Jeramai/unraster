@@ -2,6 +2,7 @@
 
 import { WarningCircleIcon } from '@phosphor-icons/react';
 import { useRef } from 'react';
+import { useUi } from '@/components/ui-provider';
 import { pickFiles } from '@/lib/collect-files';
 import { ACCEPTED_TYPES } from '@/lib/formats';
 
@@ -12,6 +13,7 @@ type Props = {
 
 export function UploadCard({ error, onFiles }: Props) {
   const input = useRef<HTMLInputElement>(null);
+  const ui = useUi();
 
   return (
     <div className="flex flex-col items-end gap-3">
@@ -22,7 +24,7 @@ export function UploadCard({ error, onFiles }: Props) {
         </p>
       )}
       <button type="button" className="btn btn-primary" onClick={() => input.current?.click()}>
-        Upload image
+        {ui.uploadImage}
       </button>
       <input
         ref={input}
@@ -31,7 +33,7 @@ export function UploadCard({ error, onFiles }: Props) {
         multiple
         className="sr-only"
         tabIndex={-1}
-        aria-label="Upload image"
+        aria-label={ui.uploadImage}
         onChange={(event) => {
           const files = pickFiles(Array.from(event.target.files ?? []));
           event.target.value = '';

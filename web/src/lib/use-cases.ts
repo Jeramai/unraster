@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import type { Format } from '@/lib/formats';
 import { DAY_PASS } from '@/lib/pro';
-import { BASE_PATH, SITE_NAME, SITE_TITLE } from '@/lib/site';
+import { isPilotSlug } from '@/lib/i18n/content/types';
+import { pageMetadata } from '@/lib/i18n/metadata';
+import { languageAlternates } from '@/lib/i18n/paths';
 
 export type Faq = { question: string; answer: string };
 
@@ -600,14 +602,6 @@ export type UseCaseSlug = keyof typeof USE_CASES;
 
 export function metadataForUseCase(slug: UseCaseSlug): Metadata {
   const { title, description } = USE_CASES[slug];
-  const url = `${BASE_PATH}/${slug}/`;
-  // A page-level openGraph replaces the inherited opengraph-image, so name it again.
-  const images = [{ url: `${BASE_PATH}/opengraph-image.png`, width: 1200, height: 630, alt: SITE_TITLE }];
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: { type: 'website', siteName: SITE_NAME, title, description, url, locale: 'en', images },
-    twitter: { card: 'summary_large_image', title, description, images },
-  };
+  const languages = isPilotSlug(slug) ? languageAlternates(slug) : undefined;
+  return pageMetadata({ language: 'en', path: `/${slug}/`, title, description, languages });
 }

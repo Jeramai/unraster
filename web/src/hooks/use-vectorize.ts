@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Format } from '@/lib/formats';
+import { useUi } from '@/components/ui-provider';
 import { errorMessage } from '@/lib/messages';
 import { resultUrls, revokeUrls } from '@/lib/result-urls';
 import { createWorker, fileProblem, jobErrorCode, runJob } from '@/lib/vectorize-job';
@@ -24,6 +25,7 @@ function revoke(state: VectorizeState) {
 }
 
 export function useVectorize() {
+  const ui = useUi();
   const [state, setState] = useState<VectorizeState>({ status: 'idle' });
   const stateRef = useRef(state);
   const workerRef = useRef<Worker | null>(null);
@@ -50,16 +52,16 @@ export function useVectorize() {
   const fail = useCallback(
     (code: string) => {
       stop();
-      update({ status: 'error', message: errorMessage(code) });
+      update({ status: 'error', message: errorMessage(code, ui) });
     },
-    [stop, update],
+    [stop, update, ui],
   );
 
   const start = useCallback(
     async (file: File) => {
       stop();
       const problem = fileProblem(file);
-      if (problem) return update({ status: 'error', message: errorMessage(problem) });
+      if (problem) return update({ status: 'error', message: errorMessage(problem, ui) });
 
       const previewUrl = URL.createObjectURL(file);
       update({ status: 'working', file, previewUrl, stage: null, percent: null });
@@ -84,10 +86,10 @@ export function useVectorize() {
       } catch (error) {
         if (!current()) return;
         stop();
-        update({ status: 'error', message: errorMessage(jobErrorCode(error)) });
+        update({ status: 'error', message: errorMessage(jobErrorCode(error), ui) });
       }
     },
-    [stop, update],
+    [stop, update, ui],
   );
 
   useEffect(

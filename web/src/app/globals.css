@@ -99,7 +99,7 @@ p {
     }
   }
 
-  & [aria-current="page"] {
+  & [aria-current] {
     color: var(--fg);
   }
 }

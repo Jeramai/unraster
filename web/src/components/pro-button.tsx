@@ -2,6 +2,7 @@
 
 import { SealCheckIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
+import { useUi } from '@/components/ui-provider';
 import { UpgradeDialog } from '@/components/upgrade-dialog';
 import { claimCheckout, useClaiming, useLicense } from '@/hooks/use-license';
 
@@ -17,6 +18,7 @@ function takeCheckoutToken() {
 }
 
 export function ProButton() {
+  const ui = useUi();
   const [open, setOpen] = useState(false);
   const claiming = useClaiming();
   const { pro } = useLicense();
@@ -39,7 +41,7 @@ export function ProButton() {
         onClick={() => setOpen(true)}
       >
         <SealCheckIcon size={18} weight={pro ? 'fill' : 'bold'} aria-hidden />
-        {claiming ? 'Activating' : 'Pro'}
+        {claiming ? ui.activating : 'Pro'}
       </button>
       <UpgradeDialog open={open} onClose={() => setOpen(false)} onActivated={() => setOpen(false)} />
     </>

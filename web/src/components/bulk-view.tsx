@@ -15,11 +15,13 @@ import Image from 'next/image';
 import { useEffect, useId, useRef, useState } from 'react';
 import { CompareViewer } from '@/components/compare-viewer';
 import { DownloadPanel } from '@/components/download-panel';
+import { useUi } from '@/components/ui-provider';
 import { UpgradeDialog } from '@/components/upgrade-dialog';
 import { useAnchoredPopover } from '@/hooks/use-anchored-popover';
 import { MAX_BULK_FILES, type BulkItem } from '@/hooks/use-bulk-vectorize';
 import { useLicense } from '@/hooks/use-license';
 import { FORMATS, type Format } from '@/lib/formats';
+import { fill } from '@/lib/i18n/fill';
 
 const ORDER: Format[] = ['svg', 'pdf', 'eps', 'dxf', 'png'];
 const ZIP_NAME = 'unraster.zip';
@@ -36,6 +38,7 @@ type Props = {
 const thumbId = (id: number) => `bulk-thumb-${id}`;
 
 function Thumb({ item, onOpen }: { item: BulkItem; onOpen: () => void }) {
+  const ui = useUi();
   const image = (
     <Image
       src={item.result?.svgUrl ?? item.previewUrl}
@@ -47,7 +50,7 @@ function Thumb({ item, onOpen }: { item: BulkItem; onOpen: () => void }) {
   );
   if (item.result) {
     return (
-      <button type="button" id={thumbId(item.id)} className="bulk-thumb" aria-label={`Open ${item.file.name}`} onClick={onOpen}>
+      <button type="button" id={thumbId(item.id)} className="bulk-thumb" aria-label={fill(ui.openImage, { name: item.file.name })} onClick={onOpen}>
         {image}
       </button>
     );
@@ -58,7 +61,7 @@ function Thumb({ item, onOpen }: { item: BulkItem; onOpen: () => void }) {
       {item.status === 'working' && (
         <progress
           className="bar"
-          aria-label={`Converting ${item.file.name}`}
+          aria-label={fill(ui.converting, { name: item.file.name })}
           max={100}
           {...(item.percent === null ? {} : { value: item.percent })}
         />
@@ -78,6 +81,7 @@ function save(blob: Blob) {
 }
 
 export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }: Props) {
+  const ui = useUi();
   const [openId, setOpenId] = useState<number | null>(null);
   const back = useRef<HTMLButtonElement>(null);
   const converted = items.filter((item) => item.result);
@@ -179,13 +183,13 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
         >
           {converted.length > 1 && (
             <div role="group" aria-label={opened.file.name} className="image-nav">
-              <button type="button" aria-label="Previous image" aria-keyshortcuts="ArrowLeft" onClick={() => step(-1)}>
+              <button type="button" aria-label={ui.previousImage} aria-keyshortcuts="ArrowLeft" onClick={() => step(-1)}>
                 <CaretLeftIcon size={18} weight="bold" aria-hidden />
               </button>
               <span className="font-mono text-sm font-medium tabular-nums">
                 {index + 1}/{converted.length}
               </span>
-              <button type="button" aria-label="Next image" aria-keyshortcuts="ArrowRight" onClick={() => step(1)}>
+              <button type="button" aria-label={ui.nextImage} aria-keyshortcuts="ArrowRight" onClick={() => step(1)}>
                 <CaretRightIcon size={18} weight="bold" aria-hidden />
               </button>
             </div>
@@ -193,7 +197,7 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
         </CompareViewer>
       )}
 
-      <ul className="bulk-grid" aria-label="Images" hidden={Boolean(opened)}>
+      <ul className="bulk-grid" aria-label={ui.images} hidden={Boolean(opened)}>
         {items.map((item) => (
           <li key={item.id} className="bulk-tile" data-status={item.status}>
             <Thumb item={item} onOpen={() => openViewer(item.id)} />
@@ -203,7 +207,7 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
             {item.error && <p className="text-sm text-danger">{item.error}</p>}
             {item.retryable && (
               <button type="button" className="btn btn-outline btn-small self-start" onClick={() => onRetry(item.id)}>
-                Try again
+                {ui.tryAgain}
               </button>
             )}
           </li>
@@ -211,16 +215,16 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
       </ul>
 
       <div className="flex flex-col gap-4">
-        {running && <progress className="bar" aria-label="Images converted" max={items.length} value={finished} />}
+        {running && <progress className="bar" aria-label={ui.imagesConverted} max={items.length} value={finished} />}
         {skipped > 0 && (
           <p className="text-end text-sm font-medium text-muted">
-            Only the first {MAX_BULK_FILES} of {MAX_BULK_FILES + skipped} images.
+            {fill(ui.firstImagesOnly, { max: MAX_BULK_FILES, total: MAX_BULK_FILES + skipped })}
           </p>
         )}
         {failed && (
           <p role="alert" className="flex items-center justify-end gap-2 text-sm font-medium text-danger">
             <WarningCircleIcon size={16} weight="bold" aria-hidden />
-            Could not make the ZIP. Try again.
+            {ui.zipFailed}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-4">
@@ -233,12 +237,12 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
               onClick={() => closeViewer(opened.id)}
             >
               <ArrowLeftIcon size={20} weight="bold" aria-hidden />
-              <span className="max-sm:sr-only">All images</span>
+              <span className="max-sm:sr-only">{ui.allImages}</span>
             </button>
           ) : (
             <button type="button" className="btn btn-ghost" onClick={onReset}>
               <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
-              <span className="max-sm:sr-only">New images</span>
+              <span className="max-sm:sr-only">{ui.newImages}</span>
             </button>
           )}
           <div className="ms-auto flex items-center gap-4">
@@ -248,7 +252,7 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
               </p>
             )}
             <p role="status" className="sr-only">
-              {running ? '' : `${converted.length} of ${items.length} images converted.`}
+              {running ? '' : fill(ui.convertedCount, { done: converted.length, total: items.length })}
             </p>
             {opened?.result && openedUrls && (
               <DownloadPanel
@@ -269,13 +273,13 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
                 ) : (
                   <LockSimpleIcon size={20} weight="bold" aria-hidden />
                 )}
-                {zipping ? 'Packing' : `Download ${FORMATS[format]} ZIP`}
+                {zipping ? ui.packing : fill(ui.downloadZip, { format: FORMATS[format] })}
               </button>
               <button
                 ref={trigger}
                 type="button"
                 className="btn btn-primary split-toggle"
-                aria-label="Choose format"
+                aria-label={ui.chooseFormat}
                 aria-expanded={open}
                 disabled={blocked}
                 popoverTarget={listId}
@@ -293,7 +297,7 @@ export function BulkView({ items, skipped, archive, onRetry, urlsFor, onReset }:
                     }}
                   >
                     {FORMATS[item]}
-                    {item === format && <CheckIcon size={16} weight="bold" aria-label="Selected" />}
+                    {item === format && <CheckIcon size={16} weight="bold" aria-label={ui.selected} />}
                   </button>
                 ))}
               </div>

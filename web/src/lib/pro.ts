@@ -1,4 +1,5 @@
 import type { Format } from '@/lib/formats';
+import type { UiKey } from '@/lib/i18n/ui/en';
 
 export const POLAR_ORG_ID = '010ffa58-9f73-416a-a209-980316425f78';
 export const PORTAL_URL = 'https://polar.sh/unraster/portal';
@@ -8,12 +9,12 @@ const LIFETIME_URL = 'https://buy.polar.sh/polar_cl_pG24Tsl2t1gnIAAAGfjAgzfAb6HX
 
 export type Launch = { price: string; code: string; ends: string };
 
-export type Plan = { name: string; price: string; deal?: string; url: string; launch?: Launch };
+export type Plan = { name: UiKey; price: string; per?: UiKey; deal?: UiKey; url: string; launch?: Launch };
 
-export const DAY_PASS: Plan = { name: 'Day pass', price: '$3', url: DAY_PASS_URL };
+export const DAY_PASS: Plan = { name: 'planDay', price: '$3', url: DAY_PASS_URL };
 
 export const LIFETIME: Plan = {
-  name: 'Lifetime',
+  name: 'planLifetime',
   price: '$169',
   url: LIFETIME_URL,
   launch: { price: '$129', code: 'LAUNCH', ends: '2027-01-01T00:00:00+01:00' },
@@ -21,13 +22,14 @@ export const LIFETIME: Plan = {
 
 export const PLANS: readonly Plan[] = [
   {
-    name: 'Yearly',
-    price: '$59/yr',
-    deal: 'Save 30%',
+    name: 'planYearly',
+    price: '$59',
+    per: 'perYear',
+    deal: 'planSave',
     url: 'https://buy.polar.sh/polar_cl_ZvPwweTUIO3kxpf8bqTu3nazbqzvPrAMbxMMu2WFepN',
   },
   LIFETIME,
-  { name: 'Monthly', price: '$7/mo', url: 'https://buy.polar.sh/polar_cl_SjefswqSoP52Xi5U2DozYlVR8FBVeMS0OiVPq1qMLOH' },
+  { name: 'planMonthly', price: '$7', per: 'perMonth', url: 'https://buy.polar.sh/polar_cl_SjefswqSoP52Xi5U2DozYlVR8FBVeMS0OiVPq1qMLOH' },
   DAY_PASS,
 ];
 
