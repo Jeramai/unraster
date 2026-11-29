@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Vectorizer } from '@/components/vectorizer';
+import { appSchema } from '@/lib/app-schema';
 import { CONTENT } from '@/lib/i18n/content';
 import { isLocale } from '@/lib/i18n/locales';
 import { pageMetadata } from '@/lib/i18n/metadata';
@@ -31,6 +33,7 @@ export default async function LocaleHome({ params }: PageProps<'/[locale]'>) {
         <Vectorizer />
       </div>
       <SiteFooter newTab language={locale} />
+      <JsonLd data={appSchema(locale)} />
     </>
   );
 }
