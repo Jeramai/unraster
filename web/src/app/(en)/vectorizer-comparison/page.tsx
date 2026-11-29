@@ -146,7 +146,7 @@ export default function VectorizerComparison() {
           </p>
         </article>
       </main>
-      <SiteFooter />
+      <SiteFooter current="vectorizer-comparison" />
     </div>
   );
 }
