@@ -8,8 +8,12 @@ import { USE_CASES } from '@/lib/use-cases';
 
 type Props = { newTab?: boolean; current?: string; language?: Language };
 
+const COMPARISON = { slug: 'vectorizer-comparison', label: 'Vectorizer comparison', href: '/vectorizer-comparison' };
+
 function converterLinks(language: Language) {
-  if (language === 'en') return Object.entries(USE_CASES).map(([slug, { label }]) => ({ slug, label, href: `/${slug}` }));
+  if (language === 'en') {
+    return [...Object.entries(USE_CASES).map(([slug, { label }]) => ({ slug, label, href: `/${slug}` })), COMPARISON];
+  }
   return Object.entries(CONTENT[language].pages).map(([slug, { label, path }]) => ({
     slug,
     label,
