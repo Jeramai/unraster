@@ -43,6 +43,10 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sitemap
+          path: web/out/sitemap.xml
 
   deploy:
     needs: build
@@ -59,6 +63,7 @@ jobs:
   indexnow:
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     defaults:
       run:
         working-directory: web
@@ -67,6 +72,10 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node scripts/indexnow.mjs "$PAGE_URL"
+      - uses: actions/download-artifact@v4
+        with:
+          name: sitemap
+          path: web/out
+      - run: node scripts/indexnow.mjs "$PAGE_URL" out/sitemap.xml
         env:
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}

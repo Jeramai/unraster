@@ -15,6 +15,8 @@ for (const [path, lang] of HOMES) {
     expect(app['@type']).toBe('WebApplication');
     expect(app.inLanguage).toBe(lang);
     expect(new URL(app.url).pathname).toBe(path);
-    expect(app.offers.map(({ price }: { price: string }) => price)).toEqual(['0', '59', '169', '7', '3']);
+    type Offer = { price: string; priceSpecification?: { billingDuration: string } };
+    const prices = app.offers.map(({ price, priceSpecification }: Offer) => `${price} ${priceSpecification?.billingDuration ?? ''}`.trim());
+    expect(prices).toEqual(['0', '59 P1Y', '169', '7 P1M', '3']);
   });
 }

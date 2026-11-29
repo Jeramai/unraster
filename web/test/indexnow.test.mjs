@@ -17,11 +17,11 @@ test('refuses a missing or second key file', () => {
   assert.equal(findKey([`${key}.txt`, 'third-party-notices.txt']), key);
 });
 
-test('reads page URLs from the sitemap and skips language alternates', () => {
+test('reads unescaped page URLs from the sitemap and skips language alternates', () => {
   const xml =
     '<url><loc>https://unraster.app/</loc><xhtml:link rel="alternate" hreflang="es" href="https://unraster.app/es/"/></url>' +
-    '<url><loc>https://unraster.app/es/</loc></url>';
-  assert.deepEqual(sitemapUrls(xml), ['https://unraster.app/', 'https://unraster.app/es/']);
+    '<url><loc>https://unraster.app/es/</loc></url><url><loc>https://unraster.app/a?x=1&amp;y=2</loc></url>';
+  assert.deepEqual(sitemapUrls(xml), ['https://unraster.app/', 'https://unraster.app/es/', 'https://unraster.app/a?x=1&y=2']);
 });
 
 test('places the key under the base path of a project site', () => {
