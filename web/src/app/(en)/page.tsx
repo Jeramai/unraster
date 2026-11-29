@@ -1,6 +1,8 @@
+import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Vectorizer } from '@/components/vectorizer';
+import { appSchema } from '@/lib/app-schema';
 import { pageMetadata } from '@/lib/i18n/metadata';
 import { languageAlternates } from '@/lib/i18n/paths';
 import { SITE_DESCRIPTION, SITE_TITLE } from '@/lib/site';
@@ -21,6 +23,7 @@ export default function Home() {
         <Vectorizer />
       </div>
       <SiteFooter newTab />
+      <JsonLd data={appSchema('en')} />
     </>
   );
 }

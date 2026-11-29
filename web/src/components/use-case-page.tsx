@@ -1,3 +1,4 @@
+import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Vectorizer } from '@/components/vectorizer';
@@ -52,7 +53,7 @@ export function UseCaseView({ slug, language = 'en', heading, howTo, steps, faqs
         </div>
       </section>
       <SiteFooter newTab current={slug} language={language} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <JsonLd data={schema} />
     </>
   );
 }
