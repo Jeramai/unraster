@@ -9,9 +9,9 @@ import { BASE_PATH } from '@/lib/site';
 export const metadata = pageMetadata({
   language: 'en',
   path: '/vectorizer-comparison/',
-  title: 'Vectorizer comparison: Unraster vs Inkscape vs VTracer',
+  title: 'Vectorizer comparison: Unraster vs Inkscape, VTracer and ERNIE',
   description:
-    'Five images, three vectorizers, default settings. SVG size, shape count and similarity to the original, with zoomed crops of every result.',
+    'Five images, four vectorizers including the ERNIE Unlimited SVG AI model, default settings. SVG size, shapes and similarity, with zoomed crops.',
 });
 
 const TOOLS = Object.keys(TOOL_NAMES) as Tool[];
@@ -19,6 +19,11 @@ const { images, versions, date } = BENCHMARK;
 const count = (test: (image: (typeof images)[number]) => boolean) => images.filter(test).length;
 const ratios = images.map(({ results }) => results.vtracer.bytes / results.unraster.bytes);
 const logo = images.find(({ id }) => id === 'logo');
+const ernieRatios = images.flatMap(({ results }) => (results.ernie ? [results.unraster.bytes / results.ernie.bytes] : []));
+const ernieLowest = count(({ results }) => {
+  const ernie = results.ernie;
+  return !!ernie && TOOLS.every((tool) => (results[tool]?.ssim ?? 1) >= ernie.ssim);
+});
 
 export default function VectorizerComparison() {
   return (
@@ -28,15 +33,24 @@ export default function VectorizerComparison() {
         <article className="copy benchmark">
           <h1 className="display-title">Vectorizer comparison</h1>
           <p>
-            We ran five images through Unraster, Inkscape Trace Bitmap and VTracer with each tool&apos;s default settings.
+            We ran five images through Unraster, Inkscape Trace Bitmap, VTracer and ERNIE Unlimited SVG, Baidu&apos;s
+            open-source AI model, with each tool&apos;s default settings.
             Then we measured the SVG size, the number of shapes and nodes, and how close each result looks to the original.
           </p>
 
           <h2>Results in short</h2>
           <ul>
             <li>
-              Unraster made the smallest SVG for {count(({ results }) => best(results, 'bytes') === 'unraster')} of{' '}
-              {images.length} images.
+              Of the three tracers, Unraster made the smallest SVG for{' '}
+              {count(({ results }) => best({ ...results, ernie: null }, 'bytes') === 'unraster')} of {images.length}{' '}
+              images.
+            </li>
+            <li>
+              ERNIE Unlimited SVG made files {Math.round(Math.min(...ernieRatios))} to{' '}
+              {Math.round(Math.max(...ernieRatios))} times smaller than Unraster&apos;s, but it finished only{' '}
+              {ernieRatios.length} of {images.length} images and scored the lowest similarity on {ernieLowest} of them. It
+              does not trace the pixels. It writes new SVG code from what it sees, so on the label it dropped the Red Ball
+              badge, and on the sketch it drew a different face.
             </li>
             <li>
               VTracer scored the highest similarity on {count(({ results }) => best(results, 'ssim') === 'vtracer')} of{' '}
@@ -46,7 +60,7 @@ export default function VectorizerComparison() {
             {logo && (
               <li>
                 On the flat logo, {TOOL_NAMES[best(logo.results, 'ssim')]} scored the highest similarity, with{' '}
-                {logo.results[best(logo.results, 'ssim')].shapes} shapes.
+                {logo.results[best(logo.results, 'ssim')]?.shapes} shapes.
               </li>
             )}
             <li>Inkscape reduces every image to 8 colors by default, so colors shift and small lettering breaks up.</li>
@@ -59,12 +73,16 @@ export default function VectorizerComparison() {
               <div className="benchmark-crops">
                 {(['original', ...TOOLS] as const).map((tool) => (
                   <figure key={tool}>
-                    <Image
-                      src={`${BASE_PATH}/benchmark/${id}-${tool}.webp`}
-                      alt={`${IMAGE_NAMES[id].title}, ${tool === 'original' ? 'original pixels' : `${TOOL_NAMES[tool]} result`}, zoomed in`}
-                      width={400}
-                      height={300}
-                    />
+                    {tool !== 'original' && !results[tool] ? (
+                      <div className="benchmark-missing">No SVG</div>
+                    ) : (
+                      <Image
+                        src={`${BASE_PATH}/benchmark/${id}-${tool}.webp`}
+                        alt={`${IMAGE_NAMES[id].title}, ${tool === 'original' ? 'original pixels' : `${TOOL_NAMES[tool]} result`}, zoomed in`}
+                        width={400}
+                        height={300}
+                      />
+                    )}
                     <figcaption>{tool === 'original' ? 'Original' : TOOL_NAMES[tool]}</figcaption>
                   </figure>
                 ))}
@@ -75,6 +93,7 @@ export default function VectorizerComparison() {
                     <tr>
                       <th scope="col">Tool</th>
                       <th scope="col">SVG size</th>
+                      <th scope="col">Gzipped</th>
                       <th scope="col">Shapes</th>
                       <th scope="col">Nodes</th>
                       <th scope="col">Similarity</th>
@@ -82,13 +101,24 @@ export default function VectorizerComparison() {
                   </thead>
                   <tbody>
                     {TOOLS.map((tool) => {
-                      const { bytes, shapes, nodes, ssim } = results[tool];
+                      const result = results[tool];
+                      if (!result) {
+                        return (
+                          <tr key={tool}>
+                            <th scope="row">{TOOL_NAMES[tool]}</th>
+                            <td colSpan={5}>No SVG: output limit reached</td>
+                          </tr>
+                        );
+                      }
+                      const { bytes, gzipBytes, shapes, nodes, ssim } = result;
                       const size = formatBytes(bytes);
+                      const gzipped = formatBytes(gzipBytes);
                       const score = ssim.toFixed(3);
                       return (
                         <tr key={tool}>
                           <th scope="row">{TOOL_NAMES[tool]}</th>
                           <td>{best(results, 'bytes') === tool ? <strong>{size}</strong> : size}</td>
+                          <td>{best(results, 'gzipBytes') === tool ? <strong>{gzipped}</strong> : gzipped}</td>
                           <td>{shapes.toLocaleString('en-US')}</td>
                           <td>{nodes.toLocaleString('en-US')}</td>
                           <td>{best(results, 'ssim') === tool ? <strong>{score}</strong> : score}</td>
@@ -103,7 +133,10 @@ export default function VectorizerComparison() {
 
           <h2>What the numbers mean</h2>
           <ul>
-            <li>SVG size is the file as the tool saves it, without compression. Bold marks the smallest file.</li>
+            <li>
+              SVG size is the file as the tool saves it. Gzipped is the size a web server usually sends. Bold marks the
+              smallest file.
+            </li>
             <li>
               Shapes count the separate outlines, and nodes count the points on them. Fewer shapes and nodes make a file
               easier to edit, cut or engrave.
@@ -128,6 +161,12 @@ export default function VectorizerComparison() {
               stacked, speckles 2, corners 1, optimize 0.2.
             </li>
             <li>VTracer {versions.vtracer} with its default color settings.</li>
+            <li>
+              ERNIE Unlimited SVG through{' '}
+              <a href="https://huggingface.co/spaces/baidu/Unlimited-SVG">Baidu&apos;s hosted demo</a> with its default
+              settings: greedy decoding and the image padded to 2048 × 2048. For the photo we used temperature 0.6 with a
+              fixed seed, as Baidu advises for photos. The SVG is framed back onto the image area.
+            </li>
             <li>
               Each SVG is drawn back to the original size and compared with the original pixels. The crops show the same
               area of each result at twice the size.

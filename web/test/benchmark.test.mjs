@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { IMAGES, pathStats, ssim, TOOLS } from '../scripts/benchmark.mjs';
+import { ernieSvg, frameToSource, IMAGES, pathStats, ssim, TOOLS } from '../scripts/benchmark.mjs';
 
 const report = JSON.parse(readFileSync(new URL('../src/lib/benchmark.json', import.meta.url), 'utf8'));
 
@@ -10,6 +10,7 @@ test('the report covers every benchmark image and tool', () => {
   for (const { id, results } of report.images) {
     assert.deepEqual(Object.keys(results), TOOLS, id);
     for (const [tool, result] of Object.entries(results)) {
+      if (tool === 'ernie' && result === null) continue;
       for (const metric of ['bytes', 'gzipBytes', 'shapes', 'nodes', 'ssim']) {
         assert.equal(typeof result[metric], 'number', `${id}.${tool}.${metric}`);
       }
@@ -18,8 +19,26 @@ test('the report covers every benchmark image and tool', () => {
 });
 
 test('the crop folder holds exactly the crops the page shows', () => {
-  const expected = IMAGES.flatMap(({ id }) => ['original', ...TOOLS].map((tool) => `${id}-${tool}.webp`)).sort();
+  const expected = report.images
+    .flatMap(({ id, results }) => ['original', ...TOOLS.filter((tool) => results[tool])].map((tool) => `${id}-${tool}.webp`))
+    .sort();
   assert.deepEqual(readdirSync(new URL('../public/benchmark/', import.meta.url)).sort(), expected);
+});
+
+test('frames an ERNIE SVG on the image inside its padded square canvas', () => {
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><path d="M0 0H9"/></svg>';
+  assert.equal(
+    frameToSource(svg, 400, 300),
+    '<svg width="400" height="300" viewBox="0 128 1024 768" xmlns="http://www.w3.org/2000/svg"><path d="M0 0H9"/></svg>',
+  );
+});
+
+test('reads the SVG from the ERNIE stream and returns null at the output limit', () => {
+  const line = (event) => `${JSON.stringify(event)}\n`;
+  const done = line({ prompt_tokens: 1 }) + line({ text: '<svg>' }) + line({ text: '</svg>' }) + line({ finish: 'stop' });
+  assert.equal(ernieSvg(done), '<svg></svg>');
+  assert.equal(ernieSvg(line({ text: '<svg><path' }) + line({ finish: 'length' })), null);
+  assert.throws(() => ernieSvg(line({ error: 'busy' })), /ERNIE demo: busy/);
 });
 
 test('counts shapes and nodes across commands and repeated arguments', () => {
