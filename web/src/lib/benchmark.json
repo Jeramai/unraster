@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-29",
+  "date": "2026-12-01",
   "versions": {
-    "unraster": "534a73e",
+    "unraster": "b3e6bfd",
     "inkscape": "1.4.4",
     "vtracer": "0.6.5"
   },
@@ -31,6 +31,13 @@
           "shapes": 4,
           "nodes": 58,
           "ssim": 0.994
+        },
+        "ernie": {
+          "bytes": 442,
+          "gzipBytes": 260,
+          "shapes": 4,
+          "nodes": 14,
+          "ssim": 0.992
         }
       }
     },
@@ -59,6 +66,13 @@
           "shapes": 6796,
           "nodes": 113215,
           "ssim": 0.745
+        },
+        "ernie": {
+          "bytes": 26149,
+          "gzipBytes": 5365,
+          "shapes": 196,
+          "nodes": 1286,
+          "ssim": 0.311
         }
       }
     },
@@ -87,7 +101,8 @@
           "shapes": 2065,
           "nodes": 30595,
           "ssim": 0.91
-        }
+        },
+        "ernie": null
       }
     },
     {
@@ -115,6 +130,13 @@
           "shapes": 3478,
           "nodes": 59941,
           "ssim": 0.773
+        },
+        "ernie": {
+          "bytes": 27748,
+          "gzipBytes": 9677,
+          "shapes": 376,
+          "nodes": 2197,
+          "ssim": 0.224
         }
       }
     },
@@ -143,6 +165,13 @@
           "shapes": 13543,
           "nodes": 226117,
           "ssim": 0.767
+        },
+        "ernie": {
+          "bytes": 32914,
+          "gzipBytes": 8669,
+          "shapes": 179,
+          "nodes": 580,
+          "ssim": 0.278
         }
       }
     }

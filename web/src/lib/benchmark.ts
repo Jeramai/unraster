@@ -1,11 +1,16 @@
 import report from '@/lib/benchmark.json';
 
-export type Tool = keyof (typeof report.images)[number]['results'];
-export type Result = (typeof report.images)[number]['results'][Tool];
+type Results = (typeof report.images)[number]['results'];
+export type Tool = keyof Results;
 
 export const BENCHMARK = report;
 
-export const TOOL_NAMES: Record<Tool, string> = { unraster: 'Unraster', inkscape: 'Inkscape', vtracer: 'VTracer' };
+export const TOOL_NAMES: Record<Tool, string> = {
+  unraster: 'Unraster',
+  inkscape: 'Inkscape',
+  vtracer: 'VTracer',
+  ernie: 'ERNIE Unlimited SVG',
+};
 
 export const IMAGE_NAMES: Record<string, { title: string; about: string }> = {
   logo: { title: 'Flat logo', about: 'Three flat shapes with hard edges, 480 × 360 pixels.' },
@@ -15,10 +20,14 @@ export const IMAGE_NAMES: Record<string, { title: string; about: string }> = {
   photo: { title: 'Photo', about: 'A close-up photo of pink parrot tulips, 960 × 1280 pixels.' },
 };
 
-export function best(results: Record<Tool, Result>, metric: 'bytes' | 'ssim'): Tool {
-  const tools = Object.keys(results) as Tool[];
-  const better = (a: Tool, b: Tool) => (metric === 'bytes' ? results[a].bytes <= results[b].bytes : results[a].ssim >= results[b].ssim);
-  return tools.reduce((winner, tool) => (better(winner, tool) ? winner : tool));
+export function best(results: Results, metric: 'bytes' | 'gzipBytes' | 'ssim'): Tool {
+  const scored = (Object.keys(results) as Tool[]).flatMap((tool) => {
+    const result = results[tool];
+    return result ? [{ tool, value: result[metric] }] : [];
+  });
+  const better = (a: (typeof scored)[number], b: (typeof scored)[number]) =>
+    metric === 'ssim' ? a.value >= b.value : a.value <= b.value;
+  return scored.reduce((winner, entry) => (better(winner, entry) ? winner : entry)).tool;
 }
 
 export function formatBytes(bytes: number) {

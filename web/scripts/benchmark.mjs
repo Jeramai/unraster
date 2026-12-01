@@ -10,10 +10,43 @@ export const IMAGES = [
   { id: 'label', file: 'public/samples/label.jpg', crop: [20, 170, 200, 150] },
   { id: 'poster', file: 'public/samples/poster.jpg', crop: [300, 340, 200, 150] },
   { id: 'sketch', file: 'public/samples/sketch.jpg', crop: [130, 170, 200, 150] },
-  { id: 'photo', file: 'public/samples/photo.jpg', crop: [330, 300, 200, 150] },
+  { id: 'photo', file: 'public/samples/photo.jpg', crop: [330, 300, 200, 150], ernie: { temperature: 0.6, seed: 1 } },
 ];
 
-export const TOOLS = ['unraster', 'inkscape', 'vtracer'];
+export const TOOLS = ['unraster', 'inkscape', 'vtracer', 'ernie'];
+
+const ERNIE_DEMO = 'https://baidu-unlimited-svg.hf.space/api/generate';
+const ERNIE_SIDE = 2048;
+// Baidu's README advises temperature 0.5 to 0.8 for photos; greedy decoding runs out of tokens on them.
+
+// ERNIE draws in a square canvas with the image padded to its centre; frame the SVG on the image alone.
+export function frameToSource(svg, width, height) {
+  const root = svg.match(/<svg\b[^>]*>/)[0];
+  const [minX, minY, side, sideY] = root.match(/viewBox="([^"]*)"/)[1].trim().split(/[\s,]+/).map(Number);
+  if (minX !== 0 || minY !== 0 || side !== sideY) throw new Error(`Unexpected ERNIE viewBox: ${root}`);
+  const ratio = Math.min(ERNIE_SIDE / width, ERNIE_SIDE / height);
+  const fitWidth = Math.round(width * ratio);
+  const fitHeight = Math.round(height * ratio);
+  const box = [(ERNIE_SIDE - fitWidth) / 2, (ERNIE_SIDE - fitHeight) / 2, fitWidth, fitHeight]
+    .map((value, index) => Number(((index < 2 ? Math.round(value) : value) * (side / ERNIE_SIDE)).toFixed(3)))
+    .join(' ');
+  const framed = root
+    .replace(/\s(?:width|height|viewBox)="[^"]*"/g, '')
+    .replace(/^<svg/, `<svg width="${width}" height="${height}" viewBox="${box}"`);
+  return svg.replace(root, framed);
+}
+
+// Returns null when the model reaches its output limit before it closes the SVG.
+export function ernieSvg(stream) {
+  const events = stream.split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  const failure = events.find((event) => event.error);
+  if (failure) throw new Error(`ERNIE demo: ${failure.error}`);
+  const finish = events.find((event) => event.finish)?.finish;
+  if (finish === 'length') return null;
+  const svg = events.map((event) => event.text ?? '').join('').match(/<svg\b[\s\S]*?<\/svg>/)?.[0];
+  if (!svg) throw new Error(`ERNIE demo: no SVG, finish reason ${finish}`);
+  return svg;
+}
 
 const ARITY = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
 
@@ -84,6 +117,16 @@ async function main() {
       execFileSync('vtracer', ['--input', input, '--output', output], { stdio: 'ignore' });
       return readFileSync(output, 'utf8');
     },
+    ernie: async (input, output, width, height, sampling = {}) => {
+      const form = new FormData();
+      form.append('image', new Blob([readFileSync(input)]), input.split('/').pop());
+      form.append('resolution', String(ERNIE_SIDE));
+      for (const [key, value] of Object.entries(sampling)) form.append(key, String(value));
+      const response = await fetch(ERNIE_DEMO, { method: 'POST', body: form });
+      if (!response.ok) throw new Error(`ERNIE demo: HTTP ${response.status}`);
+      const svg = ernieSvg(await response.text());
+      return svg && frameToSource(svg, width, height);
+    },
   };
   const version = (command, args) => execFileSync(command, args, { encoding: 'utf8' }).match(/\d+\.\d+\.\d+/)[0];
   const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: at('.'), encoding: 'utf8' }).trim();
@@ -98,7 +141,7 @@ async function main() {
 
   mkdirSync(at('public/benchmark'), { recursive: true });
   const images = [];
-  for (const { id, file, crop } of IMAGES) {
+  for (const { id, file, crop, ernie } of IMAGES) {
     const input = at(file);
     const { width, height } = await sharp(input).metadata();
     const original = await raster(input, width, height);
@@ -111,7 +154,11 @@ async function main() {
 
     const results = {};
     for (const tool of TOOLS) {
-      const svg = trace[tool](input, join(work, `${id}-${tool}.svg`));
+      const svg = await trace[tool](input, join(work, `${id}-${tool}.svg`), width, height, ernie);
+      if (svg === null) {
+        results[tool] = null;
+        continue;
+      }
       const buffer = Buffer.from(svg);
       const traced = await raster(buffer, width, height);
       results[tool] = {
