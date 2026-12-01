@@ -1,6 +1,6 @@
 import type { Faq } from '@/lib/use-cases';
 
-export const PILOT_SLUGS = ['vectorize-image', 'png-to-svg', 'jpg-to-svg', 'image-to-svg', 'logo-to-vector'] as const;
+export const PILOT_SLUGS = ['vectorize-image', 'png-to-svg', 'jpg-to-svg', 'image-to-svg', 'logo-to-vector', 'png-to-dxf'] as const;
 
 export type PilotSlug = (typeof PILOT_SLUGS)[number];
 

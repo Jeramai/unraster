@@ -6,6 +6,7 @@ import { PILOT_SLUGS } from '@/lib/i18n/content/types';
 import { isLocale, LOCALES } from '@/lib/i18n/locales';
 import { pageMetadata } from '@/lib/i18n/metadata';
 import { languageAlternates, pagePath } from '@/lib/i18n/paths';
+import { USE_CASES, type UseCase } from '@/lib/use-cases';
 
 export const dynamicParams = false;
 
@@ -34,5 +35,6 @@ export async function generateMetadata({ params }: PageProps<'/[locale]/[slug]'>
 
 export default async function LocaleUseCase({ params }: PageProps<'/[locale]/[slug]'>) {
   const { locale, key, page } = await resolve(params);
-  return <UseCaseView slug={key} language={locale} {...page} />;
+  const { format }: UseCase = USE_CASES[key];
+  return <UseCaseView slug={key} language={locale} format={format} {...page} />;
 }

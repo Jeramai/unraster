@@ -149,5 +149,37 @@ export const fr: LocaleContent = {
         FREE_AND_PRO,
       ],
     },
+    'png-to-dxf': {
+      path: 'png-en-dxf',
+      label: 'PNG en DXF',
+      example: 'Un cerf sur une affiche des années 1930, en pixels à gauche et en contours DXF à droite',
+      title: 'Convertir PNG en DXF en ligne',
+      description:
+        'Convertissez des images PNG et JPG en fichiers DXF pour la CAO, la découpe laser et la CNC. Dans votre navigateur, sans envoi de fichier.',
+      heading: ['Transformez un PNG', 'en fichier DXF'],
+      howTo: 'Comment convertir un PNG en DXF',
+      steps: [
+        'Déposez un PNG ou un JPG sur cette page, collez-le ou sélectionnez Importer une image.',
+        STEP_PRIVATE,
+        "Comparez l'original et le vecteur, puis téléchargez le DXF.",
+      ],
+      faqs: [
+        {
+          question: 'Le fichier DXF est-il gratuit\u00a0?',
+          answer: "Non. Les fichiers DXF nécessitent Pro ou un pass d'un jour. Comparez le vecteur avec votre image avant d'acheter. Les fichiers SVG, PDF et PNG des images jusqu'à 1,5 mégapixel sont gratuits.",
+        },
+        {
+          question: 'Que contient le fichier DXF\u00a0?',
+          answer:
+            "Les contours fermés de chaque forme, en splines, au format AutoCAD 2000. La plupart des logiciels de CAO, de découpe laser et de CNC l'ouvrent.",
+        },
+        {
+          question: 'Quelles images donnent le meilleur DXF\u00a0?',
+          answer:
+            "Les logos, icônes, silhouettes et dessins au trait aux contours nets. Utilisez la copie de l'image la plus grande et la plus nette dont vous disposez.",
+        },
+        PRIVATE,
+      ],
+    },
   },
 };
