@@ -144,5 +144,37 @@ export const ja: LocaleContent = {
         FREE_AND_PRO,
       ],
     },
+    'png-to-dxf': {
+      path: 'png-to-dxf',
+      label: 'PNG を DXF に変換',
+      example: '1930 年代のポスターの鹿。左がピクセル、右が DXF の輪郭',
+      title: 'PNG を DXF に変換：オンラインツール',
+      description:
+        'PNG と JPG の画像を、CAD、レーザー加工、CNC 用の DXF ファイルに変換。ブラウザで動作し、アップロード不要。',
+      heading: ['PNG を', 'DXF ファイルに'],
+      howTo: 'PNG を DXF に変換する方法',
+      steps: [
+        'PNG または JPG をこのページにドロップするか、貼り付けるか、「画像をアップロード」を選びます。',
+        STEP_PRIVATE,
+        '元画像とベクターを比べて、DXF をダウンロードします。',
+      ],
+      faqs: [
+        {
+          question: 'DXF ファイルは無料ですか？',
+          answer: 'いいえ。DXF ファイルには Pro または 1 日パスが必要です。購入する前に、ベクターと元画像を比べられます。1.5 メガピクセルまでの画像の SVG、PDF、PNG ファイルは無料です。',
+        },
+        {
+          question: 'DXF ファイルには何が入っていますか？',
+          answer:
+            '各図形の閉じた輪郭が、AutoCAD 2000 形式のスプラインで入っています。ほとんどの CAD、レーザー加工、CNC のソフトで開けます。',
+        },
+        {
+          question: 'きれいな DXF になる画像は？',
+          answer:
+            '輪郭がはっきりしたロゴ、アイコン、シルエット、線画です。手元にあるいちばん大きく鮮明な画像を使ってください。',
+        },
+        PRIVATE,
+      ],
+    },
   },
 };

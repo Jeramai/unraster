@@ -145,5 +145,37 @@ export const es: LocaleContent = {
         FREE_AND_PRO,
       ],
     },
+    'png-to-dxf': {
+      path: 'png-a-dxf',
+      label: 'PNG a DXF',
+      example: 'Un ciervo de un cartel de los años 30, en píxeles a la izquierda y como contornos DXF a la derecha',
+      title: 'Convertir PNG a DXF online',
+      description:
+        'Convierte imágenes PNG y JPG en archivos DXF para CAD, corte láser y CNC. Desde tu navegador, sin subir archivos.',
+      heading: ['Convierte un PNG', 'en un archivo DXF'],
+      howTo: 'Cómo convertir PNG a DXF',
+      steps: [
+        'Suelta un PNG o un JPG en esta página, pégalo o selecciona Subir imagen.',
+        STEP_PRIVATE,
+        'Compara el original con el vector y descarga el DXF.',
+      ],
+      faqs: [
+        {
+          question: '¿El archivo DXF es gratis?',
+          answer: 'No. Los archivos DXF necesitan Pro o un pase de un día. Compara el vector con tu imagen antes de comprar. Los archivos SVG, PDF y PNG de imágenes de hasta 1,5 megapíxeles son gratis.',
+        },
+        {
+          question: '¿Qué contiene el archivo DXF?',
+          answer:
+            'Los contornos cerrados de cada forma, como splines, en formato AutoCAD 2000. La mayoría de los programas de CAD, corte láser y CNC lo abren.',
+        },
+        {
+          question: '¿Qué imágenes dan el mejor DXF?',
+          answer:
+            'Logotipos, iconos, siluetas y dibujos de línea con bordes nítidos. Usa la copia más grande y nítida de la imagen que tengas.',
+        },
+        PRIVATE,
+      ],
+    },
   },
 };
