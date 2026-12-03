@@ -8,16 +8,16 @@ import { USE_CASES } from '@/lib/use-cases';
 
 type Props = { newTab?: boolean; current?: string; language?: Language };
 
-const COMPARISON = { slug: 'vectorizer-comparison', label: 'Vectorizer comparison', href: '/vectorizer-comparison' };
+const COMPARISON = { slug: 'vectorizer-comparison', label: 'Vectorizer comparison', href: '/vectorizer-comparison/' };
 
 function converterLinks(language: Language) {
   if (language === 'en') {
-    return [...Object.entries(USE_CASES).map(([slug, { label }]) => ({ slug, label, href: `/${slug}` })), COMPARISON];
+    return [...Object.entries(USE_CASES).map(([slug, { label }]) => ({ slug, label, href: `/${slug}/` })), COMPARISON];
   }
   return Object.entries(CONTENT[language].pages).map(([slug, { label, path }]) => ({
     slug,
     label,
-    href: `/${language}/${path}`,
+    href: `/${language}/${path}/`,
   }));
 }
 
@@ -54,10 +54,10 @@ export function SiteFooter({ newTab = false, current, language = 'en' }: Props) 
         )}
       </nav>
       <nav aria-label={ui.legal}>
-        <Link href="/privacy" {...target}>
+        <Link href="/privacy/" {...target}>
           {ui.privacy}
         </Link>
-        <Link href="/terms" {...target}>
+        <Link href="/terms/" {...target}>
           {ui.terms}
         </Link>
       </nav>

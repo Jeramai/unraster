@@ -121,12 +121,12 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
           <p className="legal-note">
             {fillParts(ui.legalNote, {
               terms: (
-                <Link href="/terms" target="_blank" rel="noopener">
+                <Link href="/terms/" target="_blank" rel="noopener">
                   {ui.termsLink}
                 </Link>
               ),
               privacy: (
-                <Link href="/privacy" target="_blank" rel="noopener">
+                <Link href="/privacy/" target="_blank" rel="noopener">
                   {ui.privacyLink}
                 </Link>
               ),
