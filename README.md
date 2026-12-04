@@ -46,6 +46,7 @@ bun run test
 ```
 
 The browser gate builds nothing itself: it serves `out/`, so run it after `bun run build`. It checks every page and the main views with axe (WCAG 2.2 AA), fails when an element sticks out of a 320px screen, and converts a sample offline through the service worker.
+CI runs it on every pull request; a push to `main` deploys after the build without it.
 
 ```sh
 cd web
