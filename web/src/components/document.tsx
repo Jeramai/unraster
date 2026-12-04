@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono, Unbounded } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { Analytics } from '@/components/analytics';
 import { ServiceWorker } from '@/components/service-worker';
 import { HTML_LANG, type Language } from '@/lib/i18n/locales';
 import { UI } from '@/lib/i18n/ui';
@@ -29,6 +30,7 @@ export function Document({ language, children }: { language: Language; children:
         </a>
         {children}
         <ServiceWorker />
+        <Analytics />
       </body>
     </html>
   );
