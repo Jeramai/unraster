@@ -9,7 +9,7 @@ const DIRECTIVES = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
-  "connect-src 'self' https://api.polar.sh",
+  "connect-src 'self' https://api.polar.sh https://cloudflareinsights.com",
   "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
@@ -21,7 +21,7 @@ const INLINE_SCRIPT = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
 export function withCsp(html) {
   const hashes = [...html.matchAll(INLINE_SCRIPT)]
     .map(([, body]) => `'sha256-${createHash('sha256').update(body).digest('base64')}'`);
-  const policy = [`script-src 'self' ${[...new Set(hashes)].join(' ')}`.trim(), ...DIRECTIVES].join('; ');
+  const policy = [`script-src 'self' https://static.cloudflareinsights.com ${[...new Set(hashes)].join(' ')}`.trim(), ...DIRECTIVES].join('; ');
   return html.replace(/<head>/, `<head><meta http-equiv="Content-Security-Policy" content="${policy}">`);
 }
 

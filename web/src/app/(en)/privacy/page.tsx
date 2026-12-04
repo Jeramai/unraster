@@ -24,10 +24,18 @@ export default function Privacy() {
         questions to <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
       </p>
 
-      <h2>No cookies, no analytics</h2>
+      <h2>No cookies, no trackers</h2>
       <p>
-        Unraster sets no cookies. It uses no analytics, no ads and no trackers. The fonts come with the site, so your
-        browser does not contact a font service.
+        Unraster sets no cookies. It uses no ads and no trackers that follow you across sites. The fonts come with the
+        site, so your browser does not contact a font service.
+      </p>
+
+      <h2>Visitor statistics</h2>
+      <p>
+        We count page views with Cloudflare Web Analytics. It sets no cookies, keeps no IP addresses and does not
+        identify you or follow you to other sites. Your browser sends the page address, the referring page, your
+        browser type and page load times to Cloudflare. We see only totals, such as page views per day and per country.
+        Read the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a> for more.
       </p>
 
       <h2>Hosting</h2>
@@ -65,14 +73,15 @@ export default function Privacy() {
       <h2>Legal basis</h2>
       <ul>
         <li>Delivery of the site and the license checks: our legitimate interest in a safe, working service.</li>
+        <li>Visitor statistics: our legitimate interest in knowing which pages people use.</li>
         <li>Purchases and support: the performance of the contract with you.</li>
         <li>Order records: the legal obligations for tax records.</li>
       </ul>
 
       <h2>Transfers outside the EU</h2>
       <p>
-        GitHub and Polar are companies in the United States. They transfer data under the safeguards that their privacy
-        policies describe.
+        GitHub, Cloudflare and Polar are companies in the United States. They transfer data under the safeguards that
+        their privacy policies describe.
       </p>
 
       <h2>Your rights</h2>
