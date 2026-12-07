@@ -1,7 +1,11 @@
-import { DAY_PASS, LIFETIME, PLANS, type Plan } from '@/lib/pro';
+import { DAY_PASS, FREE_MAX_PIXELS, PLANS, type Plan } from '@/lib/pro';
 import { SOURCE_URL } from '@/lib/site';
 
-const price = (name: Plan['name']) => PLANS.find((plan) => plan.name === name)?.price;
+function price(name: Plan['name']) {
+  const plan = PLANS.find((candidate) => candidate.name === name);
+  if (!plan) throw new Error(`No ${name} plan`);
+  return plan.price;
+}
 
 export function HomeAbout() {
   return (
@@ -18,14 +22,13 @@ export function HomeAbout() {
         </p>
         <h2>What is free?</h2>
         <ul>
-          <li>Free, with no account: SVG, PDF and PNG files of images up to 1.5 megapixels.</li>
+          <li>Free, with no account: SVG, PDF and PNG files of images up to {FREE_MAX_PIXELS / 1_000_000} megapixels.</li>
           <li>
-            Pro: EPS and DXF files, larger images and ZIP downloads of many images. A day pass costs {DAY_PASS.price},
-            Pro costs {price('planMonthly')} a month or {price('planYearly')} a year, and lifetime access costs{' '}
-            {LIFETIME.price} once.
+            Pro: EPS and DXF files, larger images and ZIP downloads of many images. A day pass costs {DAY_PASS.price}, and
+            Pro costs {price('planMonthly')} a month or {price('planYearly')} a year.
           </li>
         </ul>
-        <p>Unraster at unraster.app is not related to unraster.ai, which turns screenshots into PowerPoint slides.</p>
+        <p>Unraster at unraster.app is not related to unraster.ai, a different product.</p>
       </div>
     </section>
   );
