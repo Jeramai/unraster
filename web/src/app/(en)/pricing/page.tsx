@@ -129,8 +129,8 @@ export default function Pricing() {
               active until the end of the paid period.
             </li>
             <li>
-              After you activate the license key, we give no refunds. The <Link href="/terms/">terms</Link> give the full
-              rules.
+              When you activate the license key, the right to withdraw ends. The <Link href="/terms/">terms</Link> give
+              the full refund rules.
             </li>
           </ul>
         </article>

@@ -40,4 +40,3 @@ export function PlanLink({ plan, onCheckout }: { plan: Plan; onCheckout?: () => 
     </a>
   );
 }
-
