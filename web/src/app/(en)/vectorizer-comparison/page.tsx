@@ -4,7 +4,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { BENCHMARK, best, formatBytes, IMAGE_NAMES, TOOL_NAMES, type Tool } from '@/lib/benchmark';
 import { pageMetadata } from '@/lib/i18n/metadata';
-import { BASE_PATH } from '@/lib/site';
+import { BASE_PATH, SOURCE_URL } from '@/lib/site';
 
 export const metadata = pageMetadata({
   language: 'en',
@@ -173,7 +173,7 @@ export default function VectorizerComparison() {
             </li>
             <li>
               The script is{' '}
-              <a href="https://github.com/Jeramai/unraster/blob/main/web/scripts/benchmark.mjs">scripts/benchmark.mjs</a>,
+              <a href={`${SOURCE_URL}/blob/main/web/scripts/benchmark.mjs`}>scripts/benchmark.mjs</a>,
               last run on {date}.
             </li>
           </ul>
