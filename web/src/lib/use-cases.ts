@@ -367,7 +367,7 @@ export const USE_CASES = {
       {
         heading: 'Prepare the JPG for a CNC or plasma cutter',
         points: [
-          'Use a photo of the part or logo with high contrast and no shadows, or a clean scan.',
+          'Use a sharp image with high contrast and no shadows, for example a clean scan of the drawing.',
           'A photo with gradients gives many small shapes. Reduce it to two or three flat colors first.',
         ],
       },
