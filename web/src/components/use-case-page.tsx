@@ -6,7 +6,7 @@ import type { Format } from '@/lib/formats';
 import type { Language } from '@/lib/i18n/locales';
 import { UI } from '@/lib/i18n/ui';
 import { BASE_PATH } from '@/lib/site';
-import { USE_CASES, type Faq, type UseCaseSlug } from '@/lib/use-cases';
+import { USE_CASES, type Faq, type GuideSection, type UseCaseSlug } from '@/lib/use-cases';
 
 type Props = {
   slug: string;
@@ -15,11 +15,12 @@ type Props = {
   howTo: string;
   steps: string[];
   faqs: Faq[];
+  guide?: GuideSection[];
   example: string;
   format?: Format;
 };
 
-export function UseCaseView({ slug, language = 'en', heading, howTo, steps, faqs, example, format }: Props) {
+export function UseCaseView({ slug, language = 'en', heading, howTo, steps, faqs, guide = [], example, format }: Props) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -43,6 +44,16 @@ export function UseCaseView({ slug, language = 'en', heading, howTo, steps, faqs
               <li key={step}>{step}</li>
             ))}
           </ol>
+          {guide.map(({ heading: title, points }) => (
+            <div key={title} className="contents">
+              <h2>{title}</h2>
+              <ul>
+                {points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <h2>{UI[language].questions}</h2>
           {faqs.map(({ question, answer }) => (
             <div key={question} className="contents">

@@ -7,6 +7,8 @@ import { languageAlternates } from '@/lib/i18n/paths';
 
 export type Faq = { question: string; answer: string };
 
+export type GuideSection = { heading: string; points: string[] };
+
 export type UseCase = {
   label: string;
   title: string;
@@ -15,6 +17,7 @@ export type UseCase = {
   howTo: string;
   steps: string[];
   faqs: Faq[];
+  guide?: GuideSection[];
   example: string;
   format?: Format;
 };
@@ -194,6 +197,34 @@ export const USE_CASES = {
       PRIVATE,
       FREE_AND_PRO,
     ],
+    guide: [
+      {
+        heading: 'Prepare the image',
+        points: [
+          'Use the largest and sharpest copy of the image that you have.',
+          'Logos, text, silhouettes and clip art with a few flat colors cut best.',
+          'A transparent background gives no background shape. A white background becomes a white shape on its own layer.',
+        ],
+      },
+      {
+        heading: 'Make the cut file in Design Space',
+        points: [
+          'Select Upload, then Upload Image, and open the SVG. Then select Add to Canvas.',
+          'Each color is a separate layer. Hide or delete the white background layer before you cut.',
+          'Resize the design on the canvas to the size that you need.',
+          'For a cut in one color, delete the background layer, select the other layers and select Weld.',
+          'For Print Then Cut, select all layers and select Flatten.',
+        ],
+      },
+      {
+        heading: 'Fix common problems',
+        points: [
+          'A white box behind the design: the image had a white background. Delete that layer.',
+          'Too many small pieces: the image has too many colors or is a photo. Use an image with fewer flat colors.',
+          'Holes, such as the center of an O, are separate outlines. Weed them out after the cut.',
+        ],
+      },
+    ],
   },
   'sketch-to-vector': {
     label: 'Sketch to vector',
@@ -278,6 +309,32 @@ export const USE_CASES = {
       },
       PRIVATE,
     ],
+    guide: [
+      {
+        heading: 'Prepare the PNG for a laser cutter',
+        points: [
+          'Use dark shapes on a light or transparent background, with a few flat colors.',
+          'A transparent background gives no background shape. A white background becomes a shape on its own layer.',
+        ],
+      },
+      {
+        heading: 'Open the DXF in your laser software',
+        points: [
+          'Import the DXF into your laser software, for example LightBurn or RDWorks.',
+          'Each color is on its own layer, named after the color. Delete the background layer if there is one.',
+          'Check the size after the import, and scale the design to the final size.',
+          'Set each layer to cut, score or engrave.',
+        ],
+      },
+      {
+        heading: 'Check before you cut',
+        points: [
+          'The centers of letters such as O, A and B fall out. Use a stencil font, or add bridges in your laser software.',
+          'Details narrower than the kerf of the laser burn away. Make them larger or remove them.',
+          'Each outline is a chain of spline curves. If your software needs polylines, convert the splines before you cut.',
+        ],
+      },
+    ],
     format: 'dxf',
   },
   'jpg-to-dxf': {
@@ -305,6 +362,32 @@ export const USE_CASES = {
         answer: 'Most CAD, laser and CNC tools. The file contains closed spline outlines in AutoCAD 2000 format.',
       },
       PRIVATE,
+    ],
+    guide: [
+      {
+        heading: 'Prepare the JPG for a CNC or plasma cutter',
+        points: [
+          'Use a photo of the part or logo with high contrast and no shadows, or a clean scan.',
+          'A photo with gradients gives many small shapes. Reduce it to two or three flat colors first.',
+        ],
+      },
+      {
+        heading: 'Load the DXF in your CAM software',
+        points: [
+          'Import the DXF into your CAM software, for example SheetCam or Fusion.',
+          'Each color is on its own layer, named after the color. Delete the background layer.',
+          'Check the size after the import, and scale the part to the final size.',
+          'Set the kerf, lead-ins and pierce points in the CAM software.',
+        ],
+      },
+      {
+        heading: 'Check before you cut',
+        points: [
+          'The centers of letters such as O, A and B fall out of the sheet. Add bridges, or use a stencil font.',
+          'Holes smaller than the material thickness, and details narrower than the kerf, do not cut cleanly.',
+          'Each outline is a chain of spline curves. If your controller needs polylines, convert the splines in your CAD or CAM software.',
+        ],
+      },
     ],
     format: 'dxf',
   },
