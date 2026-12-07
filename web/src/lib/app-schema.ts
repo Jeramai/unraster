@@ -4,7 +4,7 @@ import { pagePath } from '@/lib/i18n/paths';
 import { UI } from '@/lib/i18n/ui';
 import type { UiKey } from '@/lib/i18n/ui/en';
 import { PLANS } from '@/lib/pro';
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOURCE_URL } from '@/lib/site';
 
 const BILLING: Partial<Record<UiKey, string>> = { perYear: 'P1Y', perMonth: 'P1M' };
 
@@ -21,6 +21,7 @@ export function appSchema(language: Language) {
     operatingSystem: 'Any',
     browserRequirements: 'Requires JavaScript and WebAssembly',
     isAccessibleForFree: true,
+    sameAs: [SOURCE_URL, 'https://www.saashub.com/unraster'],
     offers: [
       { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       ...PLANS.map((plan) => {

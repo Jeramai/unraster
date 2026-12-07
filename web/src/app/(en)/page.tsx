@@ -1,3 +1,4 @@
+import { HomeAbout } from '@/components/home-about';
 import { JsonLd } from '@/components/json-ld';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -22,6 +23,7 @@ export default function Home() {
         <SiteHeader />
         <Vectorizer />
       </div>
+      <HomeAbout />
       <SiteFooter newTab />
       <JsonLd data={appSchema('en')} />
     </>

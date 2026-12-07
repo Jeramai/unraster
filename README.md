@@ -1,6 +1,6 @@
 # Unraster
 
-Upload a raster image, get SVG, PDF, EPS, DXF and PNG back. Everything runs in the browser: the image never leaves the device. Try it at [unraster.app](https://unraster.app).
+Unraster ([unraster.app](https://unraster.app)) is a free image vectorizer that runs in the browser. Upload a raster image, get SVG, PDF, EPS, DXF and PNG back. The image never leaves the device. Not related to unraster.ai.
 
 ![A label converted to a vector, compared with a slider](docs/demo.gif)
 
