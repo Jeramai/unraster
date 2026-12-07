@@ -23,6 +23,7 @@ const EXAMPLES = {
   'vector-magic-alternative': { sample: 'label', crop: [620, 150, 320, 240] },
   'vectorizer-ai-alternative': { sample: 'label', crop: [430, 300, 520, 390] },
   'svg-converter-app': { sample: 'poster', crop: [100, 975, 340, 255] },
+  'vectorize-without-subscription': { sample: 'label', crop: [480, 290, 400, 300] },
 };
 
 const WIDTH = 1120;

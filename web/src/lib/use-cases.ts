@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import type { Format } from '@/lib/formats';
-import { DAY_PASS } from '@/lib/pro';
+import { DAY_PASS, FREE_MAX_PIXELS } from '@/lib/pro';
 import { isPilotSlug } from '@/lib/i18n/content/types';
 import { pageMetadata } from '@/lib/i18n/metadata';
 import { languageAlternates } from '@/lib/i18n/paths';
@@ -594,6 +594,38 @@ export const USE_CASES = {
       FAST,
       FILES,
       FREE_AND_PRO,
+    ],
+  },
+  'vectorize-without-subscription': {
+    label: 'No subscription',
+    example: 'Lemons on a crate label, as pixels on the left and as a vector on the right',
+    title: 'Vectorize an image without a subscription',
+    description: `Convert one image to SVG, PDF, EPS or DXF without a subscription. SVG, PDF and PNG are free, and a ${DAY_PASS.price} day pass covers every format for 24 hours.`,
+    heading: ['Vectorize one image', 'without a subscription'],
+    howTo: 'How to vectorize one image without a subscription',
+    steps: [
+      'Drop the image on this page, paste it, or select Upload image.',
+      'Compare the original and the vector. Every format converts for free, so you see the result before you pay.',
+      `Download the SVG, PDF or PNG for free. For EPS, DXF or an image above ${FREE_MAX_PIXELS / 1_000_000} megapixels, buy a ${DAY_PASS.price} day pass.`,
+    ],
+    faqs: [
+      {
+        question: 'What does one image cost?',
+        answer: `Nothing for an SVG, PDF or PNG of an image up to ${FREE_MAX_PIXELS / 1_000_000} megapixels. EPS, DXF and larger images need Pro, and the cheapest way is a ${DAY_PASS.price} day pass.`,
+      },
+      {
+        question: 'Does the day pass renew?',
+        answer: 'No. The day pass is one payment that gives Pro for 24 hours from the purchase. There is nothing to cancel.',
+      },
+      {
+        question: 'Can I see the result before I pay?',
+        answer: 'Yes. Unraster converts every format in your browser before you buy. Only the download of an EPS, DXF or large image needs Pro.',
+      },
+      {
+        question: 'Is there a one-time option for longer use?',
+        answer: 'Yes. Lifetime Pro is one payment with no end date. The monthly and yearly plans renew until you cancel.',
+      },
+      PRIVATE,
     ],
   },
 } satisfies Record<string, UseCase>;
