@@ -5,14 +5,15 @@ import { BENCHMARK, best } from '@/lib/benchmark';
 import { pageMetadata } from '@/lib/i18n/metadata';
 import { DAY_PASS, FREE_MAX_PIXELS, PLANS } from '@/lib/pro';
 
-const CHECKED = '7 December 2026';
+const CHECKED = '2026-12-07';
+const YEAR = CHECKED.slice(0, 4);
+const checkedOn = new Date(`${CHECKED}T00:00:00Z`).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' });
 
 export const metadata = pageMetadata({
   language: 'en',
   path: '/best-image-vectorizers/',
-  title: 'Best free image vectorizers in 2026: 7 tools compared',
-  description:
-    'Unraster, Vectorizer.AI, Vector Magic, Inkscape, VTracer, SVGcode and Illustrator Image Trace compared on price, free downloads, privacy and file formats, with test results.',
+  title: `Best free image vectorizers in ${YEAR}: 7 tools compared`,
+  description: '7 image vectorizers compared on price, free downloads, privacy and file formats, with our own test results.',
 });
 
 function monthlyPlan() {
@@ -96,14 +97,14 @@ export default function BestImageVectorizers() {
       <SiteHeader />
       <main id="main" className="gutter">
         <article className="copy benchmark">
-          <h1 className="display-title">Best free image vectorizers in 2026</h1>
+          <h1 className="display-title">Best free image vectorizers in {YEAR}</h1>
           <p>
             For a free download in your browser, use Unraster or SVGcode. For the most detail for free, use VTracer or
-            Inkscape. Vectorizer.AI and Vector Magic give clean results, but a download needs a $9.99 monthly plan.
+            Inkscape. Vectorizer.AI and Vector Magic show a free preview, but a download needs a $9.99 monthly plan.
           </p>
           <p>
             We make Unraster, so we list it here with its limits. Prices were checked on each tool&apos;s own site on{' '}
-            {CHECKED}.
+            {checkedOn}.
           </p>
 
           <div className="table-scroll" role="region" aria-label="Vectorizers compared" tabIndex={0}>
@@ -140,7 +141,7 @@ export default function BestImageVectorizers() {
           </p>
           <ul>
             <li>
-              VTracer was the closest copy of the original on {vtracerMost} of {images.length} images. Its files were{' '}
+              VTracer scored the highest similarity (SSIM on brightness) on {vtracerMost} of {images.length} images. Its files were{' '}
               {Math.min(...sizeRatios).toFixed(1)} to {Math.max(...sizeRatios).toFixed(1)} times the size of
               Unraster&apos;s.
             </li>
@@ -169,7 +170,7 @@ export default function BestImageVectorizers() {
 
           <h2>Vectorizer.AI</h2>
           <p>
-            Vectorizer.AI fits shapes, curves and corners to the pixels, with clean results on logos and flat art. You
+            Vectorizer.AI says it fits shapes, curves and corners to the pixels, rather than tracing blocks of pixels. You
             can upload and preview for free. A download needs the $9.99 monthly web plan. Images go to its servers and are
             kept for 24 hours. The limit is 3 megapixels and 30 MB per image.
           </p>
@@ -215,7 +216,7 @@ export default function BestImageVectorizers() {
           </p>
         </article>
       </main>
-      <SiteFooter current="best-image-vectorizers" />
+      <SiteFooter />
     </div>
   );
 }

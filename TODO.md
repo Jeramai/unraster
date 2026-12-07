@@ -44,6 +44,7 @@ Everyone can try every Pro feature; only the download of a Pro result needs Pro.
 - [x] Use-case pages for search traffic: PNG to SVG, JPG to SVG, sketch to vector, logo to vector.
 - [x] Privacy and terms pages, linked from a footer on every page and from the Pro dialog.
 - [x] Mobile and accessibility pass on the converter, kept by the Playwright gate (axe, 320px fit, offline).
+- [ ] Recheck competitor prices on /best-image-vectorizers/ every quarter and move CHECKED.
 - [ ] Bump the GitHub Actions that still target Node 20 when new majors ship.
 
 ## CI
