@@ -600,7 +600,7 @@ export const USE_CASES = {
     label: 'No subscription',
     example: 'Lemons on a crate label, as pixels on the left and as a vector on the right',
     title: 'Vectorize an image without a subscription',
-    description: `Convert one image to SVG, PDF, EPS or DXF without a subscription. SVG is free, and a ${DAY_PASS.price} day pass covers every format for 24 hours.`,
+    description: `Convert one image to SVG, PDF, EPS or DXF without a subscription. SVG, PDF and PNG are free, and a ${DAY_PASS.price} day pass covers every format for 24 hours.`,
     heading: ['Vectorize one image', 'without a subscription'],
     howTo: 'How to vectorize one image without a subscription',
     steps: [
