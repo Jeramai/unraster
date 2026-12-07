@@ -214,6 +214,23 @@ p {
   }
 }
 
+.pricing {
+  max-inline-size: 68ch;
+
+  & :is(th, td) {
+    white-space: normal;
+  }
+}
+
+.copy .plans {
+  padding: 0;
+  list-style: none;
+
+  & a {
+    text-decoration: none;
+  }
+}
+
 .benchmark .text-table {
   min-inline-size: 720px;
 
