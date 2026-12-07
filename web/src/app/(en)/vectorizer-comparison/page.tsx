@@ -150,7 +150,8 @@ export default function VectorizerComparison() {
           <h2>Not tested</h2>
           <p>
             Vectorizer.AI and Vector Magic need a paid plan to download a result, and Adobe Illustrator needs a paid
-            license. We left them out rather than guess their numbers.
+            license. We left them out rather than guess their numbers. Their prices and limits are in{' '}
+            <Link href="/best-image-vectorizers/">Best free image vectorizers</Link>.
           </p>
 
           <h2>Method</h2>
