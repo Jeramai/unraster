@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { DAY_PASS, FREE_MAX_PIXELS, PLANS, type Plan } from '@/lib/pro';
 import { SOURCE_URL } from '@/lib/site';
 
@@ -25,7 +26,8 @@ export function HomeAbout() {
           <li>Free, with no account: SVG, PDF and PNG files of images up to {FREE_MAX_PIXELS / 1_000_000} megapixels.</li>
           <li>
             Pro: EPS and DXF files, larger images and ZIP downloads of many images. A day pass costs {DAY_PASS.price}, and
-            Pro costs {price('planMonthly')} a month or {price('planYearly')} a year.
+            Pro costs {price('planMonthly')} a month or {price('planYearly')} a year. All plans are on the{' '}
+            <Link href="/pricing/">pricing page</Link>.
           </li>
         </ul>
         <p>Unraster at unraster.app is not related to unraster.ai, a different product.</p>

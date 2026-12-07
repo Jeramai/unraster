@@ -2,22 +2,14 @@
 
 import { ArrowUpRightIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react';
 import Link from 'next/link';
-import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { PlanLink } from '@/components/plan-link';
 import { useUi } from '@/components/ui-provider';
 import { saveLicense, useLicense } from '@/hooks/use-license';
 import { fill, fillParts } from '@/lib/i18n/fill';
 import type { UiKey } from '@/lib/i18n/ui/en';
 import { validateLicense, type License, type LicenseError } from '@/lib/license';
-import {
-  codeCheckoutUrl,
-  isLicenseKey,
-  launchActive,
-  planCheckoutUrl,
-  PLANS,
-  PORTAL_URL,
-  type LockReason,
-  type Plan,
-} from '@/lib/pro';
+import { codeCheckoutUrl, isLicenseKey, PLANS, PORTAL_URL, type LockReason } from '@/lib/pro';
 
 const REASONS: Record<LockReason, UiKey> = {
   format: 'reasonFormat',
@@ -163,43 +155,6 @@ export function UpgradeDialog({ open, reason, onClose, onActivated, onCheckout }
         </>
       )}
     </dialog>
-  );
-}
-
-const noSubscribe = () => () => {};
-
-// The static HTML has no launch price, so a build from before the end date never shows it after that date.
-function PlanLink({ plan, onCheckout }: { plan: Plan; onCheckout?: () => void }) {
-  const ui = useUi();
-  const launch = useSyncExternalStore(noSubscribe, () => launchActive(plan, Date.now()), () => false);
-  const deal = launch ? ui.launchPrice : plan.deal && ui[plan.deal];
-  const per = plan.per ? ui[plan.per] : '';
-  return (
-    <a className="plan" href={planCheckoutUrl(plan, launch)} target="_blank" rel="noopener" onClick={onCheckout}>
-      <span className="flex items-center gap-2">
-        {ui[plan.name]}
-        {deal && <span className="pro-tag">{deal}</span>}
-      </span>
-      {launch && plan.launch ? (
-        <span className="flex items-baseline gap-2 font-mono">
-          <s className="font-normal text-muted">
-            <span className="sr-only">{ui.was} </span>
-            {plan.price}
-            {per}
-          </s>
-          <span>
-            <span className="sr-only">{ui.now} </span>
-            {plan.launch.price}
-            {per}
-          </span>
-        </span>
-      ) : (
-        <span className="font-mono">
-          {plan.price}
-          {per}
-        </span>
-      )}
-    </a>
   );
 }
 
