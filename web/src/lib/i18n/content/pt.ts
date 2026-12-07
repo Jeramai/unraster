@@ -30,7 +30,7 @@ const STEP_FORMAT = 'Compare o original com o vetor e baixe o formato de que voc
 export const pt: LocaleContent = {
   title: 'Unraster: vetorizar imagens online, conversor SVG grátis',
   description:
-    'Converta imagens PNG, JPEG, WebP, GIF, BMP e TIFF em SVG, PDF, EPS, DXF e PNG no seu navegador. Sem enviar arquivos e sem conta.',
+    'Unraster (unraster.app) é um vetorizador de imagens grátis que funciona no seu navegador. Converta PNG, JPEG, WebP, GIF, BMP e TIFF em SVG, PDF, EPS, DXF e PNG.',
   pages: {
     'vectorize-image': {
       path: 'vetorizar-imagem',
