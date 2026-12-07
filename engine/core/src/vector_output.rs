@@ -419,11 +419,11 @@ fn transform_output_coordinate(value: f64, source_size: i64, output_size: i64, f
     divide_coordinate(significand, exponent, BigInt::from(divisor.abs()))
 }
 
-/// DXF uses inches and signed int32 multiplication for its denominators.
+/// DXF coordinates are millimeters at 72 points per inch, to match $INSUNITS 4: 25.4 / 72 = 127 / 360.
 pub fn transform_dxf_point(options: &VectorOutputOptions, x: f64, y: f64) -> [f64; 2] {
     let (width, height) = (options.width as i64, options.height as i64);
-    [transform_output_coordinate(x, width, options.output_width as i64, false, options.width.wrapping_mul(72) as i64),
-        transform_output_coordinate(y, height, options.output_height as i64, true, options.height.wrapping_mul(72) as i64)]
+    [transform_output_coordinate(x, width, options.output_width as i64 * 127, false, width * 360),
+        transform_output_coordinate(y, height, options.output_height as i64 * 127, true, height * 360)]
 }
 
 /// EMF coordinates truncate through signed 64-bit storage, then use
@@ -545,5 +545,21 @@ impl ScaledOutputFormatter {
             let value = (byte as f64 * (1.0f64 / 255.0) as f32 as f64) as f32 as f64;
             if fixed { stream_fixed_decimal(value, 3) } else { general_rgb_decimal(value) }
         }).clone()
+    }
+}
+
+#[cfg(test)]
+mod dxf_point_tests {
+    use super::*;
+
+    fn options(width: i32, height: i32) -> VectorOutputOptions {
+        VectorOutputOptions { width, height, output_width: width, output_height: height, shape_mode: 2, thin_stroke: false,
+            hidden_size: 0, hidden_words: vec![] }
+    }
+
+    #[test]
+    fn dxf_point_is_millimeters_at_72_points_per_inch() {
+        assert_eq!(transform_dxf_point(&options(400, 300), 360.0, 300.0), [127.0, 0.0]);
+        assert_eq!(transform_dxf_point(&options(400, 300), 0.0, 0.0), [0.0, 105.83333333333333]);
     }
 }
