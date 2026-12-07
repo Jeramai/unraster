@@ -214,6 +214,16 @@ p {
   }
 }
 
+.benchmark .text-table {
+  min-inline-size: 720px;
+
+  & :is(th, td) {
+    text-align: start;
+    white-space: normal;
+    vertical-align: top;
+  }
+}
+
 .benchmark-crops {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
