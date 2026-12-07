@@ -30,7 +30,7 @@ const STEP_FORMAT = '元画像とベクターを比べて、必要な形式で�
 export const ja: LocaleContent = {
   title: 'Unraster：画像をベクター化、無料の SVG 変換ツール',
   description:
-    'PNG、JPEG、WebP、GIF、BMP、TIFF の画像を、ブラウザで SVG、PDF、EPS、DXF、PNG に変換。アップロード不要、アカウント不要。',
+    'Unraster（unraster.app）は、ブラウザで動く無料の画像ベクター化ツールです。PNG、JPEG、WebP、GIF、BMP、TIFF を SVG、PDF、EPS、DXF、PNG に変換します。',
   pages: {
     'vectorize-image': {
       path: 'vectorize-image',
