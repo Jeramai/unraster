@@ -39,7 +39,7 @@ export function Vectorizer({ title: customTitle, format, example }: Props) {
   );
   const actions = (
     <div className="flex flex-wrap items-end gap-4">
-      <SampleRow onFile={start} onError={() => fail('sample')} />
+      <SampleRow onFile={(file) => start(file, true)} onError={() => fail('sample')} />
       <UploadCard error={state.status === 'error' ? state.message : null} onFiles={onFiles} />
     </div>
   );
@@ -98,7 +98,7 @@ export function Vectorizer({ title: customTitle, format, example }: Props) {
               <ArrowCounterClockwiseIcon size={20} weight="bold" aria-hidden />
               <span className="max-sm:sr-only">{ui.newImage}</span>
             </button>
-            <DownloadPanel fileName={state.file.name} result={state.result} initialFormat={format} />
+            <DownloadPanel fileName={state.file.name} result={state.result} initialFormat={format} sample={state.sample} />
           </div>
         </>
       )}
