@@ -22,9 +22,10 @@ type Props = {
   fileName: string;
   result: VectorResult;
   initialFormat?: Format;
+  sample?: boolean;
 };
 
-export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props) {
+export function DownloadPanel({ fileName, result, initialFormat = 'svg', sample = false }: Props) {
   const ui = useUi();
   const stem = fileName.replace(/\.[^.]+$/, '') || 'image';
   const [format, setFormat] = useState<Format>(initialFormat);
@@ -34,9 +35,10 @@ export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props
   const listId = useId();
   const open = useAnchoredPopover(trigger, list);
   const { pro } = useLicense();
+  const unlocked = pro || sample;
   const [upgrade, setUpgrade] = useState<LockReason | null>(null);
   const downloadAfterUnlock = useRef(false);
-  const locked = lockReason(format, result.width, result.height, pro);
+  const locked = lockReason(format, result.width, result.height, unlocked);
 
   useEffect(() => {
     if (!pro || !downloadAfterUnlock.current) return;
@@ -46,7 +48,7 @@ export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props
   }, [pro]);
 
   const guard = (item: Format) => (event: MouseEvent<HTMLAnchorElement>) => {
-    const reason = lockReason(item, result.width, result.height, pro);
+    const reason = lockReason(item, result.width, result.height, unlocked);
     if (!reason) return;
     event.preventDefault();
     setUpgrade(reason);
@@ -104,7 +106,7 @@ export function DownloadPanel({ fileName, result, initialFormat = 'svg' }: Props
             >
               {FORMATS[item]}
               <span className="flex items-center gap-2">
-                {isProFormat(item) && !pro && <span className="pro-tag">Pro</span>}
+                {isProFormat(item) && !unlocked && <span className="pro-tag">Pro</span>}
                 {item === format && <CheckIcon size={16} weight="bold" aria-label={ui.selected} />}
               </span>
             </a>

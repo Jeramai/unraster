@@ -17,7 +17,7 @@ export type VectorizeState =
   | { status: 'idle' }
   | { status: 'error'; message: string }
   | { status: 'working'; file: File; previewUrl: string; stage: string | null; percent: number | null }
-  | { status: 'done'; file: File; previewUrl: string; result: VectorResult };
+  | { status: 'done'; file: File; previewUrl: string; sample: boolean; result: VectorResult };
 
 function revoke(state: VectorizeState) {
   if (state.status === 'working' || state.status === 'done') URL.revokeObjectURL(state.previewUrl);
@@ -58,7 +58,7 @@ export function useVectorize() {
   );
 
   const start = useCallback(
-    async (file: File) => {
+    async (file: File, sample = false) => {
       stop();
       const problem = fileProblem(file);
       if (problem) return update({ status: 'error', message: errorMessage(problem, ui) });
@@ -81,7 +81,7 @@ export function useVectorize() {
         const urls = await resultUrls(result);
         if (!current()) return revokeUrls(urls);
         jobRef.current = null;
-        stateRef.current = { status: 'done', file, previewUrl, result: { width: result.width, height: result.height, urls } };
+        stateRef.current = { status: 'done', file, previewUrl, sample, result: { width: result.width, height: result.height, urls } };
         setState(stateRef.current);
       } catch (error) {
         if (!current()) return;

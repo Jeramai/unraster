@@ -52,7 +52,7 @@ const FILES: Faq = {
 
 const proFormat = (name: string): Faq => ({
   question: `Is the ${name} file free?`,
-  answer: `No. ${name} files need Pro. A day pass costs ${DAY_PASS.price}. Compare the vector with your image before you buy. SVG, PDF and PNG files of images up to 1.5 megapixels are free.`,
+  answer: `No. ${name} files need Pro. A day pass costs ${DAY_PASS.price}. Select a sample image to get a free ${name} file and test it in your software before you buy. SVG, PDF and PNG files of images up to 1.5 megapixels are free.`,
 });
 
 export const USE_CASES = {
